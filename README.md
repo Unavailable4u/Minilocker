@@ -274,6 +274,17 @@ The threat model, what is and is not guaranteed, and the known weak points are i
 version: the container is the security boundary, the policy engine is an early warning that can be bypassed, and the
 Attack Lab exists so you can see both facts for yourself.
 
+## Credits and history
+
+This is the original repository of MiniLocker, with the full development
+history from 2026-10-05. It was designed and built by **S. M. Shuaib Islam
+Sayad**: the backend (sandbox orchestration, policy engine, egress proxy,
+hash-chained ledger, Blast Radius report, Attack Lab, credential broker,
+snapshots and rewind), the tests and the demo film. **Shaikh Md Abu Ahad**
+([@shaikh-dotcom](https://github.com/shaikh-dotcom)) restyled the web UI
+(commits of 2026-10-29) and published the Vultr Agent Rush submission copy at
+[shaikh-dotcom/MiniLocker](https://github.com/shaikh-dotcom/MiniLocker).
+
 ## Status
 
 Working and tested end to end: sandboxed execution, egress control, policy and approvals, the browser sandbox and
