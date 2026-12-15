@@ -9,8 +9,13 @@ Radius measurement. The final shape depends on the literature review and on RQ2 
 2. **Introduction.** The problem (agents with a shell and a browser can be manipulated), why existing answers fall
    short (to be established by the literature review), our approach, and a contributions list that matches
    `research/PLAN.md` section 4 only for the claims that survive.
-3. **Background and related work.** One subsection per category in `research/RELATED_WORK.md`.
-4. **Threat model.** Adapted from `SECURITY.md`: what is protected, who is assumed hostile, what is out of scope.
+3. **Background and related work.** One subsection per category in `research/RELATED_WORK.md`. Position against
+   ContainmentBench explicitly and early (`literature/containmentbench.md`). Separate the sandbox terminology used by
+   ToolEmu and ThinkingBox from ours. Treat hijack probability (AgentDojo, CaMeL, design patterns) and damage given a
+   hijack (this work) as two distinct quantities.
+4. **Threat model.** Adapted from `SECURITY.md`: what is protected, who is assumed hostile, what is out of scope. Use
+   the north and south boundary vocabulary (`literature/sidekernel.md`) and the taxonomy's T1 to T7 identifiers
+   (`literature/agent-sandbox-taxonomy.md`). State that the agent is treated as untrusted whatever the cause.
 5. **System design.** The layers, with the container as the one trusted boundary. Keep it short; the evaluation is
    the contribution.
 6. **Blast Radius.** Definition of each dimension, how it is measured, what "not measured" means, and known limits.

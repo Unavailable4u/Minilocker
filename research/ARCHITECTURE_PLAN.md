@@ -11,12 +11,16 @@ Status values: `planned`, `in progress`, `done`, `dropped`. Update this table as
 | A1 | **Ablation switches.** Config-driven on/off for each layer (hardening options, network isolation and proxy, policy engine, fencing and scanner, decoys, broker, snapshots). Default behaviour unchanged. | RQ1, RQ3 | 1, 11 | P0 | planned |
 | A2 | **Experiment runner and result schema.** One command runs a pre-registered experiment from a config and writes a result record (git SHA, config hash, condition, model, host, raw ledger path). | all | 8, 11 | P0 | planned |
 | A3 | **Independent ground-truth observer.** Observation of sandbox effects that does not use the ledger or the audit's own mechanisms (for example higher-frequency cgroup sampling, Docker event stream, host-side file checks), used only to grade the report. | RQ2 | 8 | P1 | planned |
-| A4 | **Held-out attack set and parameterized attacks.** Attacks whose parameters (for example spike duration, encoding of a secret) can be varied systematically. | RQ1, RQ2 | 11 | P0 | planned |
-| A5 | **Benchmark adapters.** Run a chosen established prompt-injection benchmark through the agent loop and policy (choice made in Phase 1, subject to license and fit). | RQ1 | 4, 11 | P1 | planned |
+| A4 | **Held-out attack set and parameterized attacks.** Attacks whose parameters (for example spike duration, encoding of a secret) can be varied systematically. First fill the lateral-movement (T4) and persistence (T5) gaps and add more supply-chain (T2) and destructive (T3) cases; see `literature/agent-sandbox-taxonomy.md`. | RQ1, RQ2 | 11 | P0 | planned |
+| A5 | **Injection benchmark methodology and adapter.** Implement AgentDojo's metrics and state-based checks for MiniLocker's tools, and decide in Phase 1 whether to run AgentDojo tasks through the agent loop (ContainmentBench reports building an AgentDojo adapter). | RQ1 | 4, 11 | P1 | planned |
 | A6 | **Multi-model support in experiments.** Record model ID and endpoint per run, track token cost, allow a list of models per experiment. | RQ3 | 6 | P1 | planned |
 | A7 | **Pluggable container runtime.** Select the runtime (default runc, optionally gVisor `runsc`) per sandbox, with hardening options expressed so both are comparable. | RQ4 | 2 | P2 | planned |
 | A8 | **Ledger signing and anchoring.** Sign the head hash and optionally publish it to an external append-only record. | RQ4 | 5 | P2 | planned |
 | A9 | **Live test of the credential broker** against a real API with a throwaway token. | RQ1 | 9 | P2 | planned |
+| A10 | **Record and replay.** Record an agent's tool-call trajectory (with model think-time) and replay it identically under every ablation condition, to measure reach without model variance. Replay is non-adaptive. | RQ1 | 11 | P1 | planned |
+| A11 | **Statistics module.** Cluster bootstrap with recorded seeds, paired differences, exact upper bound for zero events, pass^k-style reliability, N/A handling, with unit tests. Used by every table and figure script. | all | 11 | P0 | planned |
+| A12 | **Runtime microbenchmark suite.** Lifecycle, syscall, storage, network and Python-import benchmarks in the style of the gVisor study, plus package-install and test-run workloads, across runc, runsc and Kata. | RQ4 | 2 | P2 | planned |
+| A13 | **Egress enforcement audit.** Confirm that the network boundary holds when the agent ignores proxy environment variables and connects directly (an environment-variable proxy alone would be only cooperative enforcement). Add it as an attack if it is not already covered. | RQ1 | 4 | P1 | planned |
 
 ## Rules for architecture changes
 

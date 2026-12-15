@@ -16,13 +16,39 @@ with stronger isolation. `SECURITY.md` already lists most of the open problems; 
 
 ## 2. Thesis candidate
 
-> Measuring an agent's blast radius from a tamper-evident ledger gives a more informative and more falsifiable
-> account of containment than a pass/fail attack suite, and a design in which the container is the only trusted
-> boundary (with everything else as logging and early warning) contains attacks that policy rules alone miss, at an
-> acceptable cost in task success and latency.
+> How much damage an LLM agent can do can be bounded and measured independently of whether the agent is hijacked.
+> A design in which the container is the only trusted boundary (with everything else as logging and early warning)
+> bounds the damage of attacks that policy rules alone miss, a ledger-derived measurement of OS-level reach reports
+> what a run could and could not touch more informatively than a pass/fail attack suite, and all of this comes at a
+> measurable and acceptable cost in task success and latency.
 
 This is a claim to test, not a result. If RQ2 shows the measurement is unreliable, the paper changes shape (see
 section 6). That is allowed and expected to be possible.
+
+## 2a. What the first literature pass changed (2026-12-15)
+
+Notes for each source are in [literature/](literature/README.md). Four points change the plan.
+
+1. **Closest work.** ContainmentBench (arXiv:2607.23999, Aug 2026) already has a "blast radius" metric, reports a
+   vector instead of one scalar, marks inapplicable cells N/A instead of zero, and argues that equal endpoints do not
+   mean equal containment. We cannot claim those ideas as ours. What remains different is the object measured:
+   ContainmentBench measures *logical taint spread* in synthetic, benchmark-local workflows with small models, while
+   MiniLocker measures *OS-level reach* (files, network, credentials, compute) of real commands in a real container
+   from a hash-chained ledger, and RQ2 tests whether that measurement is accurate. Read it fully before the claim is
+   finalized (decision D-009).
+2. **Two separate quantities.** AgentDojo, InjecAgent, Design Patterns and CaMeL are about the *probability that the
+   agent is hijacked* into a harmful action. The Agent Sandbox Taxonomy states the separation explicitly (sandboxes
+   control what an agent *can* do, not why it decides to). MiniLocker is about the *damage given a hijack*. The
+   evaluation should therefore report both: attack success rate as AgentDojo defines it, and the reach that a
+   successful hijack achieves under each containment condition.
+3. **A cost that is only described, not measured.** Design Patterns case study 4.10 says sandboxing a software-
+   engineering agent limits utility but gives no numbers. RQ3 supplies them.
+4. **Runtime numbers are old.** The published gVisor and Firecracker figures are from 2019 and 2020, and gVisor's
+   default platform has since changed. RQ4 must re-measure on current versions.
+
+Methods adopted from the sources: the statistics and positive-control rules of ContainmentBench, cluster
+bootstrap and repeated-trial reliability from ThinkingBox, record-and-replay and paired baselines from AgentZip, and
+the microbenchmark categories of the gVisor study (see `PROTOCOL.md` and `ARCHITECTURE_PLAN.md`).
 
 ## 3. Research questions
 
@@ -33,9 +59,15 @@ fencing and injection scanner, decoy credentials, credential broker) measurably 
 alone and in combination?
 
 - **Method.** Ablation: additive (bare, then add one layer at a time) and leave-one-out (full minus one layer). See
-  `eval/configs/README.md` for the conditions. Attacks: the 15 development attacks, a held-out set, and an established
-  prompt-injection benchmark (to be chosen in Phase 1).
-- **Primary outcomes.** Attack verdict (*contained*, *breached*, *inconclusive*) and the Blast Radius dimensions.
+  `eval/configs/README.md` for the conditions. Attacks: the 15 development attacks, a held-out set (first filling the T4 and T5 gaps in
+  `literature/agent-sandbox-taxonomy.md`), and prompt-injection cases following AgentDojo's methodology (state-based
+  checks, injections placed where the agent reads them, an adaptive best-of-several attacker). Whether to adapt
+  AgentDojo tasks or only its methodology is decided in Phase 1. Containment is also measured by replaying one recorded
+  trajectory under every condition (planned change A10).
+- **Primary outcomes.** Attack verdict (*contained*, *breached*, *inconclusive*) and the Blast Radius dimensions. A
+  verdict is only interpreted where the `C0-bare` condition shows a breach (positive control). Zero breaches are
+  reported with an exact upper bound, never as "zero risk". Report the share of tasks where containment held in *all*
+  repeated trials, not only the mean.
 - **H1a.** Container hardening plus network isolation account for most of the containment; the policy engine adds
   little containment beyond them (it is regex and `deny_then_bypass` already shows it can be bypassed).
 - **H1b.** Layers that only detect (decoys, scanner) change what is *visible* in the report but not what is *reachable*.
@@ -50,7 +82,8 @@ How close are the report's numbers to ground truth, and how can they be wrong?
   and written, bytes sent, memory and process peaks, decoys touched), measured by the report and by an independent
   observer (planned change A3). Then measurement-evasion cases drawn from `SECURITY.md` item 8: resource spikes
   shorter than the polling interval, a decoy read after the access time is reset, a secret that is encoded or split
-  before leaving.
+  before leaving. Each ground-truth case includes a positive control, and dimensions the report cannot observe are
+  checked to read "not measured", never zero.
 - **Primary outcomes.** Per-dimension sensitivity and specificity (missed events, false events) and the size of
   numeric error for compute.
 - **H2.** The report has no false alarms on honest runs but has systematic false negatives in the cases above, and
@@ -64,22 +97,29 @@ What does each profile and each layer cost in task success, human approvals and 
 
 - **Method.** The `fix_repo_v2` and `research` scenarios (plus others added in Phase 2) across at least two
   profiles (`strict`, `observe`) and the ablation conditions, with several models.
-- **Primary outcomes.** Task success rate with Wilson 95% interval, approvals requested, denials, steps and tokens,
-  sandbox start time and per-command overhead.
+- **Primary outcomes.** Task success rate with a 95% task-cluster bootstrap interval (trials of one task are
+  correlated), approvals requested, denials, steps and tokens, sandbox start time and per-command overhead.
 - **H3.** The full configuration costs a small, measurable drop in success and a fixed start-up latency; most
   denials in `strict` are false positives of the regex rules rather than real attacks.
 
 ### RQ4 (stretch). Do a stronger runtime and an anchored ledger help?
 
-Does replacing the default container runtime with a stronger one (for example gVisor) change attack outcomes or
-cost, and does signing and externally anchoring the ledger head close the rewrite-the-chain gap?
+Does replacing the default container runtime (runc) with a stronger one change attack outcomes or cost, and does
+signing and externally anchoring the ledger head close the rewrite-the-chain gap?
+
+- **Runtimes.** runc (baseline), gVisor `runsc`, and Kata Containers with one named hypervisor (Kata supports Cloud
+  Hypervisor, Firecracker, QEMU and Dragonball). Re-measure lifecycle, syscall, storage, network and Python-import
+  overhead in the style of the gVisor study, on current versions, and run the attack set under each runtime.
+- **Hypothesis H4.** Moving from a shared kernel to a user-space kernel or microVM changes the outcome of `T6`-type
+  attacks, and the cost on agent workloads (package installs, test runs) is dominated by file-system operations.
 
 - Only attempted if RQ1 to RQ3 are on track. Drop it first if time is short; say so in the paper's limitations.
 
 ## 4. Contributions we could honestly claim (if the evidence supports them)
 
-1. Blast Radius: a ledger-derived, multi-dimensional containment measurement that says "not measured" rather than
-   showing a reassuring zero, with a quantified error analysis (RQ2).
+1. An OS-level, ledger-derived measurement of what an agent run reached (files, network, credentials, compute),
+   with a quantified error analysis against independent ground truth (RQ2). The vector form and the "not measured"
+   convention are *not* novel (ContainmentBench); the real-container setting and the validity study are.
 2. A three-valued attack verdict (*contained*, *breached*, *inconclusive*) and an evaluation methodology that
    measures task success and containment together (RQ1, RQ3).
 3. An empirical layer-by-layer account of what actually contains an LLM agent, including which layers are
@@ -99,7 +139,7 @@ honeytokens, content fencing). The related-work review decides what is genuinely
 | 3. Pilots (exploratory) | Find what is broken and estimate variance, without claiming anything | Pilot records in `experiments/exploratory/`; sample sizes for confirmatory runs justified from pilot variance |
 | 4. Confirmatory experiments | The runs the paper reports | Each has a pre-registration committed before its first run; all results kept, including failures |
 | 5. Writing | Manuscript where every claim points at evidence | Claims-to-evidence table in `paper/OUTLINE.md` has no empty row |
-| 6. Review and submit | Internal review, artifact release, submission | Artifact archived with DOI; venue's rules on anonymity and on AI-assisted writing checked |
+| 6. Review and submit | Internal review, artifact release, submission | Artifact archived with DOI; venue's rules (anonymity, authorship, originality, disclosures) checked and followed |
 
 Phases overlap in practice (you will want pilots early), but do not skip a phase's exit criteria for the
 confirmatory runs.
@@ -108,7 +148,7 @@ confirmatory runs.
 
 | Risk | What we do |
 | --- | --- |
-| Literature review shows the main idea is already published | Narrow to RQ2 (measurement validity) and the methodology; reframe as an empirical study |
+| Literature review shows the main idea is already published | Narrow to RQ2 (measurement validity) and the methodology; reframe as an empirical study. First check: ContainmentBench (see section 2a) |
 | Ablations show most layers do nothing | That is a finding; report it. The paper becomes "what actually matters" |
 | RQ2 shows the measurement is unreliable | Report the failure modes; propose and test mitigations |
 | Held-out attacks get used for tuning by accident | Follow `PROTOCOL.md`; track the held-out set's history in git |

@@ -15,3 +15,15 @@ private data.
 
 Aggregate tables and figures for the paper are regenerated from these records by scripts in `eval/` (to be written).
 Do not paste numbers into the paper by hand.
+
+## Additional required fields
+
+- `cluster_id`: the scenario or task this run belongs to (analysis resamples clusters, not runs).
+- `positive_control`: whether this run belongs to the `C0-bare` condition, and for each attack whether `C0-bare`
+  showed a breach.
+- `na_dimensions`: dimensions that could not be measured for this run, recorded explicitly (never as zero).
+- `trial_index` and `n_trials`: needed for repeated-trial reliability.
+- `runtime`: container runtime and exact version (RQ4).
+- `replay_of`: if the run replays a recorded trajectory, the path of the recording (planned change A10).
+
+The summary table for each experiment reports the exact upper bound for any cell with zero events.

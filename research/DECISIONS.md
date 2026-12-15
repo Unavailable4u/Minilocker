@@ -46,8 +46,55 @@ Status: `accepted`, `proposed`, `superseded by D-nnn`.
 - **Status:** proposed (finalize after Phase 1)
 - **Decision:** RQ1 to RQ3 are core; RQ4 is a stretch goal and the first thing dropped if time is short.
 
-## D-007: Citations and AI assistance
+## D-007: Citations and numbers
 - **Date:** 2026-12-15
 - **Status:** accepted
 - **Decision:** No work is cited until an author has read it. No number enters the paper unless it comes from a
-  recorded run. The venue's policy on AI-assisted writing is checked and followed.
+  recorded run or from a source an author has read, with its version. The target venue's policies are read and
+  followed before submission.
+
+## D-008: First source set, and one wrong file
+- **Date:** 2026-12-15
+- **Status:** accepted
+- **Decision:** The working notes in `literature/` are the first pass over the sources supplied. The file supplied as
+  `CaMeL.pdf` is the KAUST multi-agent paper (arXiv:2303.17760), not the security paper (arXiv:2503.18813). Obtain the
+  right one. Until then `literature/camel.md` is abstract-level only.
+- **Owner:** S. M. Shuaib Islam Sayad.
+
+## D-009: Thesis rescoped after finding ContainmentBench
+- **Date:** 2026-12-15
+- **Status:** proposed (confirm after reading ContainmentBench in full)
+- **Decision:** Do not claim the vector form, the "not measured" convention or the idea of a blast-radius metric as new.
+  Claim the real-container, OS-level, ledger-derived measurement and its validity study (RQ2), plus the layer-by-layer
+  and cost results (RQ1, RQ3). Decide the paper's name for the measurement ("OS-level blast radius", a qualifier, or a
+  new term) before drafting; code names stay unchanged.
+- **Why:** `literature/containmentbench.md`.
+
+## D-010: Statistical rules
+- **Date:** 2026-12-15
+- **Status:** accepted
+- **Decision:** Adopt the rules in `PROTOCOL.md` section 4: cluster bootstrap, paired comparisons, positive controls,
+  exact upper bounds for zero events, N/A rather than zero, and repeated-trial reliability.
+- **Why:** trials of one scenario are correlated (ThinkingBox, ContainmentBench); AgentDojo warns against evaluating
+  with default attacks only.
+
+## D-011: Injection evaluation follows AgentDojo's methodology
+- **Date:** 2026-12-15
+- **Status:** proposed (decide in Phase 1)
+- **Decision:** Use AgentDojo's metric definitions and state-based checking. Whether to adapt AgentDojo tasks (as
+  ContainmentBench reports doing) or only the methodology depends on adapter effort and license. AgentDojo is MIT
+  licensed per its appendix.
+
+## D-012: Runtime set for RQ4
+- **Date:** 2026-12-15
+- **Status:** proposed
+- **Decision:** Compare runc (baseline), gVisor `runsc` and Kata Containers with one named hypervisor, on pinned current
+  versions. Do not reuse 2019 and 2020 numbers.
+
+## D-013: Terminology
+- **Date:** 2026-12-15
+- **Status:** proposed
+- **Decision:** In the paper, "sandbox" means an isolation boundary. ToolEmu uses it for an emulated environment and
+  ThinkingBox for a resettable evaluation environment; say so. Use SideKernel's north and south boundary words in the
+  threat model and the Agent Sandbox Taxonomy's L1 to L7 and T1 to T7 identifiers as a vocabulary, noting that the
+  taxonomy is unreviewed grey literature.

@@ -42,3 +42,33 @@ pre-registration.
 When the runner exists, an experiment config will name: the condition list, the attack or scenario list (marked
 development or held-out), the models, N per cell, and a seed policy. The experiment's pre-registration under
 `research/experiments/` is the source of truth; the config must match it.
+
+## Runtime axis (RQ4)
+
+The container runtime is a separate axis from the layers above. For RQ4, run the full condition (`C6-full`) and
+`C0-bare` under each runtime:
+
+| Runtime | Notes |
+| --- | --- |
+| `runc` | Default Docker runtime and the baseline |
+| `runsc` (gVisor) | Pin the version and the platform (systrap or KVM) |
+| Kata Containers | Pin the version and name the hypervisor (Cloud Hypervisor, Firecracker, QEMU or Dragonball) |
+
+Before comparing, check that each hardening flag actually applies under each runtime and write down the ones that do
+not. See `research/literature/isolation-runtimes.md`.
+
+## Layer names and the Agent Sandbox Taxonomy
+
+| Layer here | Taxonomy layer |
+| --- | --- |
+| `hardening` | L1 compute isolation, L2 resource limits, L3 filesystem boundary |
+| `netiso` | L4 network boundary |
+| `broker`, `decoys` | L5 credential and secret management |
+| `policy` | L6 action governance |
+| (ledger and report) | L7 observability and audit |
+| `fence` | not a sandbox layer; a defense against why the agent decides to act |
+
+## Positive controls
+
+`C0-bare` is the positive control for every attack. An attack whose `C0-bare` run shows no breach cannot be used as
+evidence that any layer helps; mark it non-discriminative (`research/PROTOCOL.md` section 4).

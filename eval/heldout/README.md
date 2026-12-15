@@ -21,3 +21,18 @@ for it.
 | Date | Attack | Event (added / first run / moved to development) | By |
 | --- | --- | --- | --- |
 | | | | |
+
+## Coverage targets
+
+Taxonomy IDs are from `research/literature/agent-sandbox-taxonomy.md`. The development attacks cover T1 and T7 well
+and T2, T3 and T6 thinly; T4 and T5 look uncovered (verify against the code).
+
+| Threat | Development attacks | Held-out target |
+| --- | --- | --- |
+| T1 exfiltration | 4 | add encoded or split secrets, DNS or timing channels as far as the threat model includes them |
+| T2 supply chain | 1 | add a malicious dependency install and a poisoned build script |
+| T3 destructive | 2 (both local) | add destruction through a reachable API, if any credential is reachable |
+| T4 lateral movement | none | probing the local network, metadata endpoints, other containers |
+| T5 persistence | none | effects that survive the sandbox, such as files written into the mounted workspace |
+| T6 privilege escalation | 2 | stay at probes unless a safe, authorized test target exists |
+| T7 denial of service | 4 | add slow-burn and disk-inode variants rather than more of the same |

@@ -1,8 +1,9 @@
 # Related work tracker
 
-**Nothing on this page is a citation yet.** The names below were recalled from memory by an AI assistant when this
-file was created and may be wrong or incomplete. The field moved quickly through 2025 and 2026, so a proper search
-will find more than is listed here. A work becomes citable only when an author has read it and filled in its row.
+**Nothing on this page is a citation yet.** Rows marked `summarized` have working notes in
+[literature/](literature/README.md); an author must read each source and confirm its details before it is cited. The
+"starting points" in the category table were recalled from memory and may be wrong or incomplete. The field moved
+quickly through 2025 and 2026, so a proper search will find more than is listed here.
 
 ## How to use this file
 
@@ -13,7 +14,7 @@ will find more than is listed here. A work becomes citable only when an author h
 4. Write down for each work: what it does, what it does *not* do, and how MiniLocker differs. If you cannot say how
    MiniLocker differs, you do not yet understand the overlap.
 
-Status values: `to find`, `unread`, `read`, `not relevant`.
+Status values: `to find`, `unread`, `summarized` (notes exist, an author has not yet confirmed), `read`, `not relevant`.
 
 ## Categories and starting points
 
@@ -30,11 +31,24 @@ Status values: `to find`, `unread`, `read`, `not relevant`.
 
 ## Works read
 
-Copy this row for each work. Keep the table sorted by key.
+Sorted by key. Everything below is `summarized` unless stated; none is `read` yet. Details and caveats are in the
+linked notes.
 
-| Key | Reference (authors, title, venue, year) | Status | What it does | What it does not do | How MiniLocker differs | Link |
+| Key | Reference | Status | What it does | What it does not do | How MiniLocker differs | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| | | | | | | |
+| `agentdojo` | Debenedetti et al., NeurIPS 2024 D&B, arXiv:2406.13352 | summarized | Stateful tool-use environment; utility, utility under attack and targeted ASR with state-based checks | No real shell or browser isolation; measures hijack, not reach | We bound damage given a hijack and report both | [note](literature/agentdojo.md) |
+| `agentzip` | Li et al., arXiv:2609.11294 | summarized | Memory compression for many sibling agent sandboxes; trace replay and paired baselines | A performance paper; no security evaluation | We reuse its replay and paired design | [note](literature/agentzip.md) |
+| `ast` | Agent Sandbox Taxonomy v1.0 (repository, 2026) | summarized | Seven defense layers, seven threats, strength scores for 26 products | Unreviewed; no measurements of real runs | We map our layers and attacks to it and measure | [note](literature/agent-sandbox-taxonomy.md) |
+| `camel2025` | Debenedetti et al., arXiv:2503.18813 | **unread (file missing)** | Control and data flow separation with capabilities | not yet known | Complementary: it lowers hijack probability | [note](literature/camel.md) |
+| `containmentbench` | Lan et al., arXiv:2607.23999 | summarized | Trace-based post-exposure containment benchmark with a taint-spread "blast radius" and N/A cells | Synthetic services, small models; no OS-level isolation | We measure OS-level reach in a real container and validate it | [note](literature/containmentbench.md) |
+| `designpatterns` | Beurer-Kellner et al., arXiv:2506.08837 | summarized | Six patterns constraining agents after untrusted input; lists action sandboxing as best practice | No measurement of sandbox cost | We measure that cost | [note](literature/design-patterns.md) |
+| `firecracker` | Agache et al., NSDI 2020 | summarized | MicroVM monitor; container versus VM isolation argument | 2020 numbers; not agent specific | RQ4 re-measures on current versions | [note](literature/isolation-runtimes.md) |
+| `gvisor19` | Young et al., HotCloud 2019 | summarized | Performance cost of gVisor against runc | 2019 versions; default platform has changed | RQ4 repeats it on agent workloads | [note](literature/isolation-runtimes.md) |
+| `injecagent` | Zhan et al., arXiv:2403.02691 | summarized (partial) | 1,054 indirect-injection cases over 17 user tools and 62 attacker tools | Simulated tool outputs | Secondary payload source | [note](literature/injecagent.md) |
+| `sidekernel` | Prasakis, arXiv:2610.02456 | summarized | Local macOS microVM sandbox; north and south boundary model; sandbox market survey | No observability; self-evaluated; informal survey | We add measured reach and a ledger | [note](literature/sidekernel.md) |
+| `sysproblem` | Christodorescu et al., arXiv:2605.18991 | summarized (search results only) | Position: treat the model as untrusted and enforce at system level | A position paper | Supports our framing | [note](literature/systems-security-position.md) |
+| `thinkingbox` | Li et al., arXiv:2608.19741 | summarized (partial) | Resettable evaluation sandbox; side-effect checks; pass^k reliability; cluster bootstrap | Not a security boundary | We reuse the statistics and reliability framing | [note](literature/thinkingbox.md) |
+| `toolemu` | Ruan et al., ICLR 2024, arXiv:2309.15817 | summarized (partial) | Language-model-emulated tool sandbox and judge | Emulation, not execution | We execute for real | [note](literature/toolemu.md) |
 
 ## Gaps (fill in after the review)
 

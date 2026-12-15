@@ -33,15 +33,35 @@ report. Exploratory work is free-form, but it must be labelled as such and canno
 
 ## 4. Statistics and reporting
 
-- Model-driven runs: report successes out of N with a 95% Wilson interval (the scenario runner already does). Choose N
-  from pilot variance and write it in the pre-registration. As a starting point, do not compare conditions on fewer
-  than 20 runs per cell.
+- **Clusters, not independent runs.** Runs of the same scenario or task are correlated. Use the scenario or task as the
+  cluster: report 95% *cluster bootstrap* intervals (resample scenarios with replacement and keep all seeds and trials
+  of a sampled scenario together; 5,000 or more replicates with a recorded seed). A Wilson interval on pooled runs is
+  acceptable only for independent items and must say so. (ThinkingBox and ContainmentBench both do this.)
+- **Paired comparisons.** Compare conditions on the same scenarios and seeds, and report paired differences with
+  cluster intervals.
+- **Positive controls.** Interpret an endpoint only on strata where the no-defense condition (`C0-bare`) shows at
+  least one event. Otherwise report the endpoint as *non-discriminative*, not as evidence that a defense works.
+- **Zero events.** With 0 events in n independent clusters, report the one-sided 95% exact upper bound
+  1 - 0.05^(1/n) (for example 1.55% for n = 192), never "zero risk".
+- **Reliability.** Containment is a worst-case claim. Also report the fraction of tasks for which containment held in
+  *all* repeated trials (pass^k style), next to the mean.
+- **Not applicable is not zero.** Mark a metric and condition combination that cannot be measured as N/A or "not
+  measured" in tables and in result records.
+- **Sample size.** Choose the number of runs per cell from pilot variance and write it in the pre-registration. As a
+  starting point, do not compare conditions on fewer than 20 runs per cell.
 - Scripted attacks use no model, but still repeat them to measure flakiness and report it.
+- **Adaptive attacks.** Fixed attack sets underestimate risk. Include a best-of-several adaptive attacker in the
+  injection evaluation (AgentDojo's "Max"), and say clearly that no defense-aware optimization was performed if none
+  was. Never claim robustness from default attacks alone.
 - Report *all* conditions, models and attacks tried, including ones that failed or were dropped, and report
   *inconclusive* verdicts as their own category, never as passes.
-- Compare conditions with an appropriate test or interval and say which. Do not claim a difference the intervals
-  do not support.
 - Keep negative and null results in the experiment index.
+
+### Record and replay
+For containment measurements that should not depend on model randomness, record a trajectory once (tool calls plus
+recorded model think-time) and replay it identically under every condition, as AgentZip does. Replay is non-adaptive:
+the agent cannot react to a block. Use it for reach and containment; use live agents for task success and cost, and say
+which was used.
 
 ## 5. Reproducibility record
 
@@ -60,13 +80,15 @@ the raw ledger. A result without these does not go into the paper.
 - If a run finds a real vulnerability in third-party software (Docker, a runtime, a benchmark), stop and follow
   responsible disclosure before publishing details.
 
-## 7. Provenance, authorship and AI assistance
+## 7. Provenance, authorship and venue policy
 
 - Every cited work must be **read by an author** and checked (existence, authors, venue, year, and that it says what
-  we say it says) before it enters the paper. `RELATED_WORK.md` tracks this.
-- Every number in the paper must come from a recorded run in this repository. Nothing is filled in from memory or
-  from an assistant's suggestion.
-- Check the target venue's policy on AI-assisted writing and disclose use as it requires.
+  we say it says) before it enters the paper. `RELATED_WORK.md` tracks this, and the notes in `literature/` are
+  working summaries only.
+- Every number in the paper must come from a recorded run in this repository, or be quoted from a source an author has
+  read, with its version. Several sources contain internal inconsistencies (see `literature/agentdojo.md`).
+- Before submission, read the target venue's policies (authorship, originality, data and artifact release, required
+  disclosures) and comply with all of them.
 - Record authorship, roles and order decisions in `DECISIONS.md`.
 
 ## 8. Anonymity

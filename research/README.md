@@ -11,6 +11,7 @@ runs experiments lives under `eval/`, and the manuscript lives under `paper/`. T
 | [PROTOCOL.md](PROTOCOL.md) | The rules every experiment follows (baseline, held-out attacks, pre-registration, reporting) | before you run anything you may report |
 | [ARCHITECTURE_PLAN.md](ARCHITECTURE_PLAN.md) | Planned changes to MiniLocker, each tied to a research question and a weakness in `SECURITY.md` | before you change `backend/` for research |
 | [RELATED_WORK.md](RELATED_WORK.md) | Literature tracker. Nothing in it is cited until an author has read it | while doing the literature review |
+| [literature/](literature/README.md) | One working note per source, with facts, caveats and use in our plan | before citing or relying on any source |
 | [DECISIONS.md](DECISIONS.md) | Dated log of decisions and why | whenever you decide something that affects the paper |
 | [templates/EXPERIMENT_TEMPLATE.md](templates/EXPERIMENT_TEMPLATE.md) | Pre-registration and record for one experiment | before each experiment |
 | [experiments/](experiments/README.md) | Index and records of experiments (exploratory and confirmatory) | to see what has been run |
