@@ -8,6 +8,10 @@ hash-chained ledger, and a *Blast Radius* report measured from that ledger shows
 A built-in **Attack Lab** runs scripted attacks against the real sandbox so the containment claims can be checked, not
 just read.
 
+> **Research branch.** This repository is also the base of a research project on measuring and evaluating agent
+> containment. The plan, protocol and decisions are in [`research/`](research/README.md). The hackathon version is
+> tagged `v1.0-baseline`.
+
 ## What you get
 
 - **Sandboxed execution.** Every task runs in a fresh Docker container: non-root, read-only root filesystem, all
@@ -267,6 +271,9 @@ the code (attack list, settings, budgets, hardening numbers, links).
 - `images/browser/`: the browser sandbox image and its test fixtures.
 - `deploy/`: the compose stack, Caddy config, Dockerfiles and `bootstrap.sh`.
 - `docs/`: design notes, the demo script (`DEMO_SCRIPT.md`), the submission text and checklist (`SUBMISSION.md`), and the cover image (`assets/cover.png`).
+- `research/`: the research plan, evaluation protocol, planned architecture changes, decision log and experiment records.
+- `eval/`: the experiment harness: conditions, held-out attacks and results.
+- `paper/`: the manuscript outline and, later, the manuscript.
 
 ## Security
 

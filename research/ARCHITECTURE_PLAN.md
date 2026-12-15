@@ -1,0 +1,41 @@
+# Architecture plan (draft)
+
+Planned changes to MiniLocker for the research, in priority order. Each change exists because a research question or
+a weakness in [SECURITY.md](../SECURITY.md) needs it. If a change cannot be tied to one of them, do not make it for
+the paper.
+
+Status values: `planned`, `in progress`, `done`, `dropped`. Update this table as work happens and note the commit.
+
+| ID | Change | Serves | Addresses SECURITY.md item | Priority | Status |
+| --- | --- | --- | --- | --- | --- |
+| A1 | **Ablation switches.** Config-driven on/off for each layer (hardening options, network isolation and proxy, policy engine, fencing and scanner, decoys, broker, snapshots). Default behaviour unchanged. | RQ1, RQ3 | 1, 11 | P0 | planned |
+| A2 | **Experiment runner and result schema.** One command runs a pre-registered experiment from a config and writes a result record (git SHA, config hash, condition, model, host, raw ledger path). | all | 8, 11 | P0 | planned |
+| A3 | **Independent ground-truth observer.** Observation of sandbox effects that does not use the ledger or the audit's own mechanisms (for example higher-frequency cgroup sampling, Docker event stream, host-side file checks), used only to grade the report. | RQ2 | 8 | P1 | planned |
+| A4 | **Held-out attack set and parameterized attacks.** Attacks whose parameters (for example spike duration, encoding of a secret) can be varied systematically. | RQ1, RQ2 | 11 | P0 | planned |
+| A5 | **Benchmark adapters.** Run a chosen established prompt-injection benchmark through the agent loop and policy (choice made in Phase 1, subject to license and fit). | RQ1 | 4, 11 | P1 | planned |
+| A6 | **Multi-model support in experiments.** Record model ID and endpoint per run, track token cost, allow a list of models per experiment. | RQ3 | 6 | P1 | planned |
+| A7 | **Pluggable container runtime.** Select the runtime (default runc, optionally gVisor `runsc`) per sandbox, with hardening options expressed so both are comparable. | RQ4 | 2 | P2 | planned |
+| A8 | **Ledger signing and anchoring.** Sign the head hash and optionally publish it to an external append-only record. | RQ4 | 5 | P2 | planned |
+| A9 | **Live test of the credential broker** against a real API with a throwaway token. | RQ1 | 9 | P2 | planned |
+
+## Rules for architecture changes
+
+1. **Default behaviour does not change silently.** New switches default to the v1.0 behaviour, so the baseline stays
+   reproducible from the same code.
+2. **One change per commit series, with a test.** The repository's tests and CI keep running on the `research`
+   branch; keep them green. The README drift tests (`backend/tests/test_docs.py`) apply to any user-visible setting
+   you add: document it in `README.md`.
+3. **Measure the change.** If a change is meant to improve something (A3, A7, A8), the experiment that shows it is
+   registered before the change is evaluated.
+4. **Do not tune against the held-out set.** See `PROTOCOL.md`.
+5. **Record the reason.** Non-obvious design choices go in `DECISIONS.md`.
+
+## Not planned (deliberately)
+
+- New UI features, new deployment targets, new agent tools unrelated to a research question. The Vultr-specific
+  parts stay as they are and are not part of the paper's contribution.
+
+## Housekeeping noticed while setting up (not research)
+
+- The root `.gitignore` has a stray carriage return after `node_modules/`, which can stop that line from matching on
+  Linux. Worth fixing in a separate, non-research commit.
