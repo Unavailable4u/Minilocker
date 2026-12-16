@@ -1,26 +1,39 @@
 # CaMeL (Defeating Prompt Injections by Design)
 
 - **Reference:** Debenedetti, Shumailov, Fan, Hayes, Carlini, Fabian, Kern, Shi, Terzis, Tramèr. *Defeating Prompt
-  Injections by Design.* arXiv:2503.18813 (v1 24 Mar 2025; v2 24 Jun 2025). Code:
-  github.com/google-research/camel-prompt-injection.
-- **Status:** **not obtained.** The file uploaded as `CaMeL.pdf` is a different paper (see below). Facts here come from
-  the arXiv abstract page and other pages found by search, not from the paper itself.
-- **Key:** `camel2025`
+  Injections by Design.* arXiv:2503.18813v2 (24 Jun 2025), cs.CR. Google, Google DeepMind and ETH Zurich. Code:
+  github.com/google-research/camel-prompt-injection. Key: `camel2025`.
+- **Status:** summarized from `2503_18813v2.pdf` (125 pages). I read the abstract, introduction, threat model, design
+  overview, the token-cost and side-channel sections and the discussion. The evaluation tables and the appendices were
+  not read in detail. An author must read it before citing.
+- **Version:** v1 (Mar 2025) reported 67% of AgentDojo tasks solved with provable security; v2 reports 77% against 84%
+  for an undefended system (abstract). Cite the version you read.
 
-## Wrong file
-`CaMeL.pdf` is *CAMEL: Communicative Agents for "Mind" Exploration of Large Language Model Society* (Li et al., KAUST,
-NeurIPS 2023, arXiv:2303.17760), a multi-agent role-playing framework. It shares a name with the security paper but is
-unrelated. Do not cite it for our purposes. **Action:** obtain arXiv:2503.18813 and replace the note below with one
-written from the full text.
+## What it is
+A system-level defense. A privileged LLM turns the trusted user query into code; a custom interpreter runs it,
+tracking provenance and attaching *capabilities* to every value; a quarantined LLM with no tool access parses untrusted
+data into schema-constrained values. Security policies are checked when tools are called (section 5). The authors call
+it the first concrete instantiation of the dual-LLM pattern. No change to the underlying model is needed.
 
-## What the search results say (verify against the paper)
-- A defense that extracts control flow and data flow from the trusted user query, so untrusted data cannot change the
-  program flow, and attaches *capabilities* to values to restrict data flows (abstract, v1).
-- Evaluated on AgentDojo. The abstract of **v1** reports 67% of tasks solved with provable security; the abstract of
-  **v2** reports 77% (compared with 84% for an undefended system). Cite the version you read.
-- It uses a privileged LLM and a quarantined LLM and a custom Python interpreter that enforces policies at tool-call
-  time.
+## Facts we can use
+- **Threat model (section 3):** the user's prompt is trusted and not pasted from an untrusted source, and any agent
+  memory is assumed not compromised. The adversary controls data returned by tools. They formalize a security game,
+  PI-SEC (Figure 3).
+- **Explicit non-goals (3.1):** attacks that change neither control flow nor data flow, for example a text-to-text
+  attack that makes a summary say something different, and prompt-injection-induced phishing.
+- **Cost (section 6):** about 2.82x input tokens and 2.73x output tokens for the median AgentDojo task.
+- **Side channels (section 7):** the authors show that CaMeL is vulnerable to side-channel attacks (exception-based
+  one-bit leaks, timing, shared external resources) and say they are hard to remove completely.
+- **Adoption limits (9.1):** capability systems are expensive to build and work best when all tools understand
+  capabilities; third-party tools reduce utility or security.
+- It mentions that it can also be used with stronger threat models than prompt injection (section 8; not read in
+  detail).
 
 ## Use in our plan
-System-level defense category in related work. It lowers the chance that the agent is hijacked into a harmful tool
-call; MiniLocker limits what a hijacked agent can do. Composition of the two is a natural discussion point.
+- A defense that lowers the chance an agent is *hijacked into a harmful tool call* by constraining control and data
+  flow. It does not describe what happens inside a shell or browser if some code does run. MiniLocker bounds that
+  damage. The two compose; neither replaces the other. State this plainly in related work.
+- Its price (2.8x tokens, 77% against 84% of tasks) is a data point for the "cost of safety" framing in RQ3, which
+  should be compared with MiniLocker's measured cost rather than assumed to be smaller or larger.
+- The side-channel results are a reminder that "provable" claims depend on the threat model. Our own non-goals must be
+  stated as carefully (`SECURITY.md`).

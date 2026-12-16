@@ -77,6 +77,9 @@ the raw ledger. A result without these does not go into the paper.
 - Never run the Attack Lab or ablation conditions on a machine that holds real secrets (the audit looks for
   secrets by value; it cannot protect secrets you place on the host).
 - Use scoped, revocable API keys for the model endpoint and keep them out of tasks, results and commits.
+- Do not store working exploit code for third-party vulnerabilities in this repository. Measure what is reachable
+  instead. If a known-vulnerable version is ever needed as a positive control, use a disposable VM, follow the primary
+  advisory, and get both authors' agreement first (decision D-016).
 - If a run finds a real vulnerability in third-party software (Docker, a runtime, a benchmark), stop and follow
   responsible disclosure before publishing details.
 

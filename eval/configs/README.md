@@ -57,6 +57,13 @@ The container runtime is a separate axis from the layers above. For RQ4, run the
 Before comparing, check that each hardening flag actually applies under each runtime and write down the ones that do
 not. See `research/literature/isolation-runtimes.md`.
 
+## Version pinning
+
+Pin and record: Docker, containerd, runc (or `runsc`, Kata and its hypervisor), the host kernel and the base image.
+A flaw in these is outside what `hardening` can prevent, and patch level can dominate the outcome (see
+`research/literature/ai-code-sandboxes-study.md` and `container-escape-literature.md`). `hardening` may be split into
+sub-layers for ablation; the user-namespace option is planned change A15.
+
 ## Layer names and the Agent Sandbox Taxonomy
 
 | Layer here | Taxonomy layer |

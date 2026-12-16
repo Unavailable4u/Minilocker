@@ -2,8 +2,15 @@
 
 - **Reference:** Lan, Li, Wu, Lai, Yang, Shen. *ContainmentBench: Trace-Based Evaluation of Post-Exposure Containment in
   Tool-Using LLM Agents.* arXiv:2607.23999v3 (9 Aug 2026), cs.CR. Preprint; license shown on arXiv: CC BY-NC-ND 4.0.
-- **Status:** summarized from the HTML full text fetched from arXiv (not from an uploaded PDF). An author must read it
-  and get the PDF. **Read this one first.**
+- **Status:** summarized from the v3 HTML full text fetched from arXiv. The uploaded PDF
+  (`Trace-Based_Evaluation_of_Post-Injection_Containment_in.pdf`) is **v1** (27 Jul 2026, titled "Post-Injection"), which
+  I only checked against v3 for the metric definitions, positive-control and statistics rules, and the AgentDojo study.
+  An author must read the **latest version** (v3 at the time of writing) in full. **Read this one first.**
+- **Versions differ:** the headline numbers are the same in v1 and v3, but the AgentDojo adapter study changed. In v1 the
+  attacked pool had a no-defense positive in only 1 of 32 clusters and the authors say the policy comparison was not
+  discriminative; v3 adds custom native workflows with a qualified positive control. The control rule for reporting zero
+  events is called a rule-of-three bound in v1 and an exact one-sided binomial bound in v3. Always cite the version you
+  rely on.
 - **Key:** `containmentbench`
 
 ## What it is

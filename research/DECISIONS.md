@@ -60,6 +60,8 @@ Status: `accepted`, `proposed`, `superseded by D-nnn`.
   `CaMeL.pdf` is the KAUST multi-agent paper (arXiv:2303.17760), not the security paper (arXiv:2503.18813). Obtain the
   right one. Until then `literature/camel.md` is abstract-level only.
 - **Owner:** S. M. Shuaib Islam Sayad.
+- **Update (2026-12-15, later):** the correct paper (`2503_18813v2.pdf`) was supplied and `literature/camel.md` was
+  rewritten from it. Resolved.
 
 ## D-009: Thesis rescoped after finding ContainmentBench
 - **Date:** 2026-12-15
@@ -98,3 +100,25 @@ Status: `accepted`, `proposed`, `superseded by D-nnn`.
   ThinkingBox for a resettable evaluation environment; say so. Use SideKernel's north and south boundary words in the
   threat model and the Agent Sandbox Taxonomy's L1 to L7 and T1 to T7 identifiers as a vocabulary, noting that the
   taxonomy is unreviewed grey literature.
+
+## D-014: Verdict and N/A conventions are not claimed as novel
+- **Date:** 2026-12-15
+- **Status:** accepted
+- **Decision:** The three-valued verdict, "not measured is not zero" and the refusal of a composite score appear in
+  ContainmentBench and in the AI Code Sandboxes study. We use them and cite them. Our claimed contribution is their
+  use with task success and cost on agent workloads, under ablation with positive controls, plus the validity study.
+
+## D-015: Record versions; state what hardening cannot stop
+- **Date:** 2026-12-15
+- **Status:** accepted
+- **Decision:** Every result records runtime, Docker, runc and kernel versions. The threat model states that a flaw in
+  the container runtime or kernel is outside what `hardening` can prevent. RQ4 is where stronger runtimes are
+  compared. User-namespace remapping or rootless mode is an optional sub-layer to ablate (planned change A15).
+
+## D-016: Escape testing stance
+- **Date:** 2026-12-15
+- **Status:** proposed
+- **Decision:** T6 held-out cases measure reachable primitives and probe by root cause (`reeves2021`,
+  `containersurvey`). No working exploit code for third-party vulnerabilities is stored in this repository. If a
+  vulnerable runtime is ever needed as a positive control, it runs only in a disposable VM, follows the primary
+  advisory, and is agreed by both authors first.

@@ -23,7 +23,8 @@ Do not paste numbers into the paper by hand.
   showed a breach.
 - `na_dimensions`: dimensions that could not be measured for this run, recorded explicitly (never as zero).
 - `trial_index` and `n_trials`: needed for repeated-trial reliability.
-- `runtime`: container runtime and exact version (RQ4).
+- `runtime`: container runtime and exact version (RQ4), plus Docker, containerd, runc, host kernel and base image
+  versions.
 - `replay_of`: if the run replays a recorded trajectory, the path of the recording (planned change A10).
 
 The summary table for each experiment reports the exact upper bound for any cell with zero events.

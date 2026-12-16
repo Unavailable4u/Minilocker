@@ -21,6 +21,8 @@ Status values: `planned`, `in progress`, `done`, `dropped`. Update this table as
 | A11 | **Statistics module.** Cluster bootstrap with recorded seeds, paired differences, exact upper bound for zero events, pass^k-style reliability, N/A handling, with unit tests. Used by every table and figure script. | all | 11 | P0 | planned |
 | A12 | **Runtime microbenchmark suite.** Lifecycle, syscall, storage, network and Python-import benchmarks in the style of the gVisor study, plus package-install and test-run workloads, across runc, runsc and Kata. | RQ4 | 2 | P2 | planned |
 | A13 | **Egress enforcement audit.** Confirm that the network boundary holds when the agent ignores proxy environment variables and connects directly (an environment-variable proxy alone would be only cooperative enforcement). Add it as an attack if it is not already covered. | RQ1 | 4 | P1 | planned |
+| A14 | **Engine-level attack-surface probe.** For a fixed workload, record distinct host syscalls and reachable kernel primitives for MiniLocker's hardened container under each runtime, after the AI Code Sandboxes study's method. | RQ4 | 2 | P2 | planned |
+| A15 | **User-namespace sub-layer.** Make user-namespace remapping or rootless mode an optional part of `hardening`, so its effect can be ablated and compared across runtimes. | RQ1, RQ4 | 2 | P2 | planned |
 
 ## Rules for architecture changes
 

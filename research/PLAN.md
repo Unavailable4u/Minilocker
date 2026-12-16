@@ -46,6 +46,15 @@ Notes for each source are in [literature/](literature/README.md). Four points ch
 4. **Runtime numbers are old.** The published gVisor and Firecracker figures are from 2019 and 2020, and gVisor's
    default platform has since changed. RQ4 must re-measure on current versions.
 
+5. **Verdict conventions have prior art.** The AI Code Sandboxes study keeps *inconclusive* apart from pass and fail,
+   says "unmeasured is not safe" and refuses a composite score; ContainmentBench uses N/A cells. We cannot claim the
+   three-valued verdict as new either. What can be new is using it together with task success, measured on agent
+   workloads, under ablation.
+6. **Patch level is a first-order variable.** Escapes through the runtime (for example a runc bug fixed in a later
+   release) are not prevented by hardening flags, and the engine-level study finds pin policy the dominant
+   operator-facing variable. Every result must record runtime and kernel versions, and the threat model must say what
+   `hardening` cannot stop.
+
 Methods adopted from the sources: the statistics and positive-control rules of ContainmentBench, cluster
 bootstrap and repeated-trial reliability from ThinkingBox, record-and-replay and paired baselines from AgentZip, and
 the microbenchmark categories of the gVisor study (see `PROTOCOL.md` and `ARCHITECTURE_PLAN.md`).
@@ -110,6 +119,9 @@ signing and externally anchoring the ledger head close the rewrite-the-chain gap
 - **Runtimes.** runc (baseline), gVisor `runsc`, and Kata Containers with one named hypervisor (Kata supports Cloud
   Hypervisor, Firecracker, QEMU and Dragonball). Re-measure lifecycle, syscall, storage, network and Python-import
   overhead in the style of the gVisor study, on current versions, and run the attack set under each runtime.
+- **Engine-level probe.** Also measure the host-kernel surface of MiniLocker's hardened container under each runtime
+  (distinct host syscalls on a fixed workload, reachable kernel primitives), following the AI Code Sandboxes study
+  (planned change A14), and record runtime, Docker, runc and kernel versions.
 - **Hypothesis H4.** Moving from a shared kernel to a user-space kernel or microVM changes the outcome of `T6`-type
   attacks, and the cost on agent workloads (package installs, test runs) is dominated by file-system operations.
 
@@ -120,8 +132,9 @@ signing and externally anchoring the ledger head close the rewrite-the-chain gap
 1. An OS-level, ledger-derived measurement of what an agent run reached (files, network, credentials, compute),
    with a quantified error analysis against independent ground truth (RQ2). The vector form and the "not measured"
    convention are *not* novel (ContainmentBench); the real-container setting and the validity study are.
-2. A three-valued attack verdict (*contained*, *breached*, *inconclusive*) and an evaluation methodology that
-   measures task success and containment together (RQ1, RQ3).
+2. An evaluation methodology that measures task success, cost and containment together on agent workloads, with
+   ablations and positive controls, using a three-valued verdict. The verdict convention itself has prior art
+   (section 2a) and is not claimed (RQ1, RQ3).
 3. An empirical layer-by-layer account of what actually contains an LLM agent, including which layers are
    decorative (RQ1).
 4. An open, reproducible artifact (tagged, archived).
@@ -154,4 +167,5 @@ confirmatory runs.
 | Held-out attacks get used for tuning by accident | Follow `PROTOCOL.md`; track the held-out set's history in git |
 | LLM nondeterminism and provider changes | Record model ID and endpoint in every result; repeat runs; keep raw logs |
 | Scope creep from building features | Only build what an RQ needs (see `ARCHITECTURE_PLAN.md`) |
+| A runtime bug (not a configuration flaw) causes an escape in some condition | Report it as the finding it is; record versions; do not store exploit code (`PROTOCOL.md` section 6) |
 | Collaborator availability | Agree roles and a rough schedule up front; keep the decision log current |
