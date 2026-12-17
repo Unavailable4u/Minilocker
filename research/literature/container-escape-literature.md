@@ -26,7 +26,7 @@ Four sources on why container isolation fails and how it can be detected. Weight
 - The thesis is internally inconsistent: the contributions section says 13 escape CVEs and nine exploits, the
   conclusion says twelve CVEs and eight exploits. Do not quote counts without checking.
 - Use: the three root causes structure T6 probes; host-side monitoring is an independent-observer idea for planned
-  change A3 (ground truth for RQ2).
+  change PC-3 (ground truth for RQ2).
 
 ## Chen et al. (Electronics, 2024)  -  key `escdet`
 - **Reference:** Chen, Zhao, Guo, Gu, Han, Tang. *A Container Escape Detection Method Based on a Dependency Graph.*
@@ -52,7 +52,7 @@ Four sources on why container isolation fails and how it can be detected. Weight
 ## What this changes for us
 1. The threat model must name the runc, Docker and kernel versions and say that a shared-kernel escape is outside what
    `hardening` can prevent. That is what RQ4's runtimes address.
-2. Treat user-namespace remapping or rootless mode as an optional sub-layer to ablate (planned change A15).
+2. Treat user-namespace remapping or rootless mode as an optional sub-layer to ablate (planned change PC-15).
 3. T6 held-out probes should be organized by root cause (`reeves2021` and `containersurvey`). Prefer measuring
    reachable primitives over writing exploits. Do not store working exploit code for third-party vulnerabilities in the
    repository (see `PROTOCOL.md` section 6).

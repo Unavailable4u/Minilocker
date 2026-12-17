@@ -36,7 +36,7 @@ of defense-in-depth layers, public CVE history, patch cadence, upstream fuzzing 
   microVM 1, two microVMs 0. Cells that cannot distinguish host from guest are marked inconclusive, not pass.
 - **Stackability (2.3):** tests whether seven hardening layers can be added to each engine: seccomp, AppArmor, SELinux,
   user namespaces, capability drop, `no_new_privs` and `pids.max`. This is a ready-made list for decomposing MiniLocker's
-  `hardening` layer for ablation (planned change A1).
+  `hardening` layer for ablation (planned change PC-1).
 - **Method choices:** one pinned bare-metal host and kernel, version-pinned SDKs, product defaults, and a deliberate
   decision *not* to replay CVEs (a single PoC tests one bug, not a class).
 - It disambiguates "sandbox" as engine-level isolation versus LM-emulated environments (ToolEmu), as we plan to do.

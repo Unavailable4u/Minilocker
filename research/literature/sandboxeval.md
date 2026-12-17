@@ -33,7 +33,7 @@ Python only, one platform, no model in the loop, a configuration audit rather th
 
 ## Use in our plan
 - **A capability inventory as independent ground truth for RQ2:** run a SandboxEval-style inventory from inside the
-  container and compare it with the ledger-derived reach of an actual run (planned change A17).
+  container and compare it with the ledger-derived reach of an actual run (planned change PC-17).
 - Coverage check of the 15 development attacks: environment-variable exposure and system-information probes are not
   among our attack titles; confirm in the code.
 - Cite as prior art for suites that test sandbox properties, to distinguish "can code do X" (SandboxEval) from "what

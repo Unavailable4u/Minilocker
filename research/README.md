@@ -7,6 +7,11 @@ runs experiments lives under `eval/`, and the manuscript lives under `paper/`. T
 
 | File | What it is | Read it when |
 | --- | --- | --- |
+| [START_HERE.md](START_HERE.md) | One-page orientation: state of play, reading order, rules, how to run things | first, and after any break |
+| [GLOSSARY.md](GLOSSARY.md) | Our terms, the literature's terms, name collisions, identifier namespaces | before writing text or code |
+| [BACKLOG.md](BACKLOG.md) | Ordered tasks with owners and done-criteria | to decide what to do next |
+| [CODEMAP.md](CODEMAP.md) | Where things are in the product, which layer they implement, where changes go | before touching `backend/` |
+| [LOG.md](LOG.md) | Short log of work sessions | at the start and end of a session |
 | [PLAN.md](PLAN.md) | Thesis candidate, research questions, hypotheses, phases and exit criteria | you want to know what we are trying to show |
 | [PROTOCOL.md](PROTOCOL.md) | The rules every experiment follows (baseline, held-out attacks, pre-registration, reporting) | before you run anything you may report |
 | [ARCHITECTURE_PLAN.md](ARCHITECTURE_PLAN.md) | Planned changes to MiniLocker, each tied to a research question and a weakness in `SECURITY.md` | before you change `backend/` for research |

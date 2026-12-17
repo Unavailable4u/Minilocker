@@ -117,7 +117,7 @@ Status: `accepted`, `proposed`, `superseded by D-nnn`.
 - **Status:** accepted
 - **Decision:** Every result records runtime, Docker, runc and kernel versions. The threat model states that a flaw in
   the container runtime or kernel is outside what `hardening` can prevent. RQ4 is where stronger runtimes are
-  compared. User-namespace remapping or rootless mode is an optional sub-layer to ablate (planned change A15).
+  compared. User-namespace remapping or rootless mode is an optional sub-layer to ablate (planned change PC-15).
 
 ## D-016: Escape testing stance
 - **Date:** 2026-12-15
@@ -129,7 +129,7 @@ Status: `accepted`, `proposed`, `superseded by D-nnn`.
 
 ## D-017: Add a "trust handoff" dimension (candidate)
 - **Date:** 2026-12-15
-- **Status:** proposed (decide after the host-consumer audit, planned change A16)
+- **Status:** proposed (decide after the host-consumer audit, planned change PC-16)
 - **Decision:** Inventory every host-side component that reads, parses, executes, uploads or restores data written by
   the sandbox. If any exists, add a reach dimension for it and add held-out attacks that write data such a consumer
   would act on. If none exists, say so in the threat model.
@@ -141,3 +141,28 @@ Status: `accepted`, `proposed`, `superseded by D-nnn`.
 - **Decision:** Attacks that achieve harm using only permitted capabilities are a separate result class, "not containable
   by this layer by design", never counted as containment failures or successes.
 - **Why:** `literature/agentbound.md`; avoids overselling containment.
+
+## D-019: Canonical names
+- **Date:** 2026-12-16
+- **Status:** proposed (confirm in BL-10)
+- **Decision:** Adopt the names in `GLOSSARY.md`. In the paper use "audit ledger" and "reach profile" (the product keeps
+  "Blast Radius report" in code and UI). Never use bare "blast radius" in the paper. Use "defense condition" for
+  experimental arms and "policy engine" only for MiniLocker's regex rules. No code renames are planned.
+- **Why:** three sources use "blast radius" for three different things; ContainmentBench's "intent ledger" collides with
+  our ledger; "sandbox" and "policy" mean different things in the sources.
+
+## D-020: Harness is a separate package; product code is frozen until test-first changes
+- **Date:** 2026-12-16
+- **Status:** accepted
+- **Decision:** Research code lives in `eval/minilocker_eval` with its own tests and no dependency on the product.
+  Product code (`backend/`, `frontend/`) is changed only for a numbered planned change (PC-n), test first, with the
+  default behaviour identical to `v1.0-baseline`.
+- **Why:** keeps the baseline reproducible and the product's drift tests (`backend/tests/test_docs.py`) independent.
+
+## D-021: Identifier namespaces and session continuity
+- **Date:** 2026-12-16
+- **Status:** accepted
+- **Decision:** Planned changes are `PC-n` (formerly `A<n>`, renamed because the container survey uses `A1` to `A11` for
+  attack types), backlog tasks are `BL-nn`, decisions `D-nnn`, experiments `E-nnn`. Every work session updates
+  `BACKLOG.md` and `LOG.md`; `START_HERE.md` is kept current.
+- **Why:** so that work can continue from the repository alone.

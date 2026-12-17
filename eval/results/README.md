@@ -25,6 +25,6 @@ Do not paste numbers into the paper by hand.
 - `trial_index` and `n_trials`: needed for repeated-trial reliability.
 - `runtime`: container runtime and exact version (RQ4), plus Docker, containerd, runc, host kernel and base image
   versions.
-- `replay_of`: if the run replays a recorded trajectory, the path of the recording (planned change A10).
+- `replay_of`: if the run replays a recorded trajectory, the path of the recording (planned change PC-10).
 
 The summary table for each experiment reports the exact upper bound for any cell with zero events.

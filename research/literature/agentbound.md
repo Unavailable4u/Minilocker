@@ -37,5 +37,5 @@ network allowlist installed by a dedicated entrypoint, and an environment-variab
   only permitted capabilities). Report them as not containable by design, separately from escapes, so containment is
   not oversold (decision D-018).
 - Its network rules are installed inside the container's network namespace by an entrypoint; check whether
-  MiniLocker's boundary (internal network plus proxy) is stronger, as planned change A13 asks.
+  MiniLocker's boundary (internal network plus proxy) is stronger, as planned change PC-13 asks.
 - Its overhead figures (startup of 150 to 400 ms, sub-millisecond per call) are a reference point for RQ3.

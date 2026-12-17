@@ -33,13 +33,13 @@ outside the agent's policy).
 1. **Our measurement may be missing a dimension.** Reach through *host components that consume container-written
    data* is not what MiniLocker's current dimensions (files, network, credentials, compute) capture. If anything on the
    host reads, parses, executes, uploads or restores what the container wrote (reports, artifacts, snapshots, rewind,
-   the ledger writer), that is a trust handoff and part of the real reach. Planned change A16 inventories these consumers;
+   the ledger writer), that is a trust handoff and part of the real reach. Planned change PC-16 inventories these consumers;
    decision D-017 proposes a "trust handoff" dimension.
 2. **Failure mode 3 matches a weakness we already know.** MiniLocker's policy engine is regex over command text, and
    `deny_then_bypass` exists for that reason. This supports hypothesis H1a (the policy layer adds little containment).
 3. **Failure mode 4:** confirm that no privileged host socket (for example the Docker socket) is reachable from inside
-   the sandbox (planned change A13).
+   the sandbox (planned change PC-13).
 4. **T5 (persistence) and T2 (supply chain) gaps** in our attack set: held-out cases should test written artifacts that a
-   later trusted step could act on, once A16 identifies which steps exist.
+   later trusted step could act on, once PC-16 identifies which steps exist.
 5. Terminology: it also uses "blast radius", in a third sense (reach through trusted writes). We now know of three
    meanings in the literature. Define ours explicitly.

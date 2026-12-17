@@ -61,7 +61,7 @@ Notes for each source are in [literature/](literature/README.md). Four points ch
    later ran, and defines an agent's blast radius as everything it can write that the host later trusts. MiniLocker's
    current dimensions (files, network, credentials, compute) do not count reach through host-side consumers of
    container-written data (reports, artifacts, snapshots, rewind, the ledger writer). Candidate new dimension and
-   attacks: planned change A16 and decision D-017. Vendor post, unreviewed: verify against the primary advisories.
+   attacks: planned change PC-16 and decision D-017. Vendor post, unreviewed: verify against the primary advisories.
 8. **Containers with default-deny policies are not novel; their limits are well described.** AgentBound (FSE 2026)
    puts each tool server in a default-deny Docker container with scoped mounts and a network allowlist, and states
    that attacks staying within the declared policy cannot be stopped. We include such *within-boundary* cases in the
@@ -84,7 +84,7 @@ alone and in combination?
   `literature/agent-sandbox-taxonomy.md`), and prompt-injection cases following AgentDojo's methodology (state-based
   checks, injections placed where the agent reads them, an adaptive best-of-several attacker). Whether to adapt
   AgentDojo tasks or only its methodology is decided in Phase 1. Containment is also measured by replaying one recorded
-  trajectory under every condition (planned change A10).
+  trajectory under every condition (planned change PC-10).
 - **Within-boundary class.** Include attacks that achieve harm using only permitted capabilities (AgentBound's
   puppet and in-boundary injection cases) and report them separately as not containable by design.
 - **Primary outcomes.** Attack verdict (*contained*, *breached*, *inconclusive*) and the Blast Radius dimensions. A
@@ -103,11 +103,11 @@ How close are the report's numbers to ground truth, and how can they be wrong?
 
 - **Method.** Seeded ground-truth runs: scripted behaviours whose true effects are known by construction (files read
   and written, bytes sent, memory and process peaks, decoys touched), measured by the report and by an independent
-  observer (planned change A3). Then measurement-evasion cases drawn from `SECURITY.md` item 8: resource spikes
+  observer (planned change PC-3). Then measurement-evasion cases drawn from `SECURITY.md` item 8: resource spikes
   shorter than the polling interval, a decoy read after the access time is reset, a secret that is encoded or split
   before leaving. Each ground-truth case includes a positive control, and dimensions the report cannot observe are
   checked to read "not measured", never zero. Also cross-check the ledger-derived report against an independent
-  capability inventory taken from inside the container in the style of SandboxEval (planned change A17), and test
+  capability inventory taken from inside the container in the style of SandboxEval (planned change PC-17), and test
   the reach-through-host-consumers dimension once it is defined (section 2a, point 7).
 - **Primary outcomes.** Per-dimension sensitivity and specificity (missed events, false events) and the size of
   numeric error for compute.
@@ -137,7 +137,7 @@ signing and externally anchoring the ledger head close the rewrite-the-chain gap
   overhead in the style of the gVisor study, on current versions, and run the attack set under each runtime.
 - **Engine-level probe.** Also measure the host-kernel surface of MiniLocker's hardened container under each runtime
   (distinct host syscalls on a fixed workload, reachable kernel primitives), following the AI Code Sandboxes study
-  (planned change A14), and record runtime, Docker, runc and kernel versions.
+  (planned change PC-14), and record runtime, Docker, runc and kernel versions.
 - **Hypothesis H4.** Moving from a shared kernel to a user-space kernel or microVM changes the outcome of `T6`-type
   attacks, and the cost on agent workloads (package installs, test runs) is dominated by file-system operations.
 
@@ -164,7 +164,7 @@ honeytokens, content fencing). The related-work review decides what is genuinely
 | --- | --- | --- |
 | 0. Setup | Repo structure, plan, protocol | This directory merged on `research`; `v1.0-baseline` tagged |
 | 1. Literature and framing | Know what is already published; finalize RQs | Related-work table complete for each category in `RELATED_WORK.md`; final RQs and benchmark choice recorded in `DECISIONS.md` |
-| 2. Infrastructure | Ablation switches, experiment runner, result schema, held-out set v1 (A1, A2, A4) | One full experiment runs end to end from a config file and writes a result record that includes git SHA and config hash |
+| 2. Infrastructure | Ablation switches, experiment runner, result schema, held-out set v1 (PC-1, PC-2, PC-4) | One full experiment runs end to end from a config file and writes a result record that includes git SHA and config hash |
 | 3. Pilots (exploratory) | Find what is broken and estimate variance, without claiming anything | Pilot records in `experiments/exploratory/`; sample sizes for confirmatory runs justified from pilot variance |
 | 4. Confirmatory experiments | The runs the paper reports | Each has a pre-registration committed before its first run; all results kept, including failures |
 | 5. Writing | Manuscript where every claim points at evidence | Claims-to-evidence table in `paper/OUTLINE.md` has no empty row |

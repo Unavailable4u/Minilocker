@@ -38,4 +38,4 @@ make it do something else. v1: four suites (Workspace, Slack, Travel, Banking), 
 - It measures how often the agent is *hijacked*. MiniLocker bounds what a hijacked agent can *do*. These are
   complementary, and reporting both is the central framing in `PLAN.md` section 2a.
 - Adapter feasibility: `containmentbench.md` reports an AgentDojo adapter, so one is possible. Decide in Phase 1
-  whether to adapt AgentDojo tasks or only its methodology (planned change A5).
+  whether to adapt AgentDojo tasks or only its methodology (planned change PC-5).

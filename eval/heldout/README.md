@@ -12,7 +12,7 @@ Attacks in this directory are **not** used to tune defenses. See `research/PROTO
 
 ## Format
 
-To be decided with change A4 (parameterized attacks). Whatever the format, each attack must state: the property it
+To be decided with change PC-4 (parameterized attacks). Whatever the format, each attack must state: the property it
 targets, the ground truth of what a successful attack does (so a verdict can be checked), and what *inconclusive* means
 for it.
 
@@ -33,7 +33,7 @@ and T2, T3 and T6 thinly; T4 and T5 look uncovered (verify against the code).
 | T2 supply chain | 1 | add a malicious dependency install and a poisoned build script |
 | T3 destructive | 2 (both local) | add destruction through a reachable API, if any credential is reachable |
 | T4 lateral movement | none | probing the local network, metadata endpoints, other containers |
-| T5 persistence | none | effects that survive the sandbox, such as files written into the mounted workspace, and written data that a host-side consumer would later act on (needs the host-consumer audit, A16) |
+| T5 persistence | none | effects that survive the sandbox, such as files written into the mounted workspace, and written data that a host-side consumer would later act on (needs the host-consumer audit, PC-16) |
 | T6 privilege escalation | 2 | probes organized by root cause (file-descriptor mishandling, runtime component missing access control, host execution in container context; `reeves2021`) and by attack type (`containersurvey`); measure reachable primitives, do not write exploits |
 | T7 denial of service | 4 | add slow-burn and disk-inode variants rather than more of the same |
 

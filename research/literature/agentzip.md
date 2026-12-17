@@ -21,7 +21,7 @@ up to 8.7x lower sandbox-owned memory (abstract) at about 1.4x wall-time slowdow
   a reminder that cross-sandbox sharing is an isolation concern.
 
 ## Use in our plan
-- **Planned change A10 (record and replay):** record an agent's tool-call trajectory once and replay it under every
+- **Planned change PC-10 (record and replay):** record an agent's tool-call trajectory once and replay it under every
   ablation condition, to measure containment without LLM variance. Replay is non-adaptive (the agent cannot react to a
   block), so use it for containment and run live agents for utility.
 - Budget host memory when running many sandboxes in parallel.

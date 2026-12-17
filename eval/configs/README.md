@@ -1,6 +1,6 @@
 # Conditions (specification)
 
-**This is a specification, not working configuration.** The switches below are planned change A1 and are not
+**This is a specification, not working configuration.** The switches below are planned change PC-1 and are not
 implemented yet. The point of writing the conditions now is that the experiments and the code change are designed
 together and cannot drift apart.
 
@@ -62,7 +62,7 @@ not. See `research/literature/isolation-runtimes.md`.
 Pin and record: Docker, containerd, runc (or `runsc`, Kata and its hypervisor), the host kernel and the base image.
 A flaw in these is outside what `hardening` can prevent, and patch level can dominate the outcome (see
 `research/literature/ai-code-sandboxes-study.md` and `container-escape-literature.md`). `hardening` may be split into
-sub-layers for ablation: seccomp profile, AppArmor or SELinux, user namespaces (planned change A15), capability drop,
+sub-layers for ablation: seccomp profile, AppArmor or SELinux, user namespaces (planned change PC-15), capability drop,
 `no_new_privs`, `pids` limit, plus read-only root and memory, CPU and disk limits.
 
 ## Layer names and the Agent Sandbox Taxonomy
