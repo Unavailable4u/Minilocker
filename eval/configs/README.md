@@ -62,7 +62,8 @@ not. See `research/literature/isolation-runtimes.md`.
 Pin and record: Docker, containerd, runc (or `runsc`, Kata and its hypervisor), the host kernel and the base image.
 A flaw in these is outside what `hardening` can prevent, and patch level can dominate the outcome (see
 `research/literature/ai-code-sandboxes-study.md` and `container-escape-literature.md`). `hardening` may be split into
-sub-layers for ablation; the user-namespace option is planned change A15.
+sub-layers for ablation: seccomp profile, AppArmor or SELinux, user namespaces (planned change A15), capability drop,
+`no_new_privs`, `pids` limit, plus read-only root and memory, CPU and disk limits.
 
 ## Layer names and the Agent Sandbox Taxonomy
 

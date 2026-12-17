@@ -29,9 +29,10 @@ section 6). That is allowed and expected to be possible.
 
 Notes for each source are in [literature/](literature/README.md). Four points change the plan.
 
-1. **Closest work.** ContainmentBench (arXiv:2607.23999, Aug 2026) already has a "blast radius" metric, reports a
-   vector instead of one scalar, marks inapplicable cells N/A instead of zero, and argues that equal endpoints do not
-   mean equal containment. We cannot claim those ideas as ours. What remains different is the object measured:
+1. **Closest work.** ContainmentBench (arXiv:2607.23999v3, Aug 2026, read in full) already has a metric field named
+   `blast_radius_norm` (a normalized taint-spread fraction that its authors call a diagnostic, not a security score),
+   reports vectors instead of one scalar, marks inapplicable cells N/A instead of zero, and argues that equal
+   endpoints do not mean equal containment. We cannot claim those ideas as ours. What remains different is the object measured:
    ContainmentBench measures *logical taint spread* in synthetic, benchmark-local workflows with small models, while
    MiniLocker measures *OS-level reach* (files, network, credentials, compute) of real commands in a real container
    from a hash-chained ledger, and RQ2 tests whether that measurement is accurate. Read it fully before the claim is
@@ -55,6 +56,17 @@ Notes for each source are in [literature/](literature/README.md). Four points ch
    operator-facing variable. Every result must record runtime and kernel versions, and the threat model must say what
    `hardening` cannot stop.
 
+7. **Host-trusted writes are part of reach.** Pillar Security's July 2026 post reports coding-agent escapes in which
+   the agent only *wrote* something (a hook, a task file, an interpreter, git metadata) that an unsandboxed component
+   later ran, and defines an agent's blast radius as everything it can write that the host later trusts. MiniLocker's
+   current dimensions (files, network, credentials, compute) do not count reach through host-side consumers of
+   container-written data (reports, artifacts, snapshots, rewind, the ledger writer). Candidate new dimension and
+   attacks: planned change A16 and decision D-017. Vendor post, unreviewed: verify against the primary advisories.
+8. **Containers with default-deny policies are not novel; their limits are well described.** AgentBound (FSE 2026)
+   puts each tool server in a default-deny Docker container with scoped mounts and a network allowlist, and states
+   that attacks staying within the declared policy cannot be stopped. We include such *within-boundary* cases in the
+   evaluation and report them separately (decision D-018).
+
 Methods adopted from the sources: the statistics and positive-control rules of ContainmentBench, cluster
 bootstrap and repeated-trial reliability from ThinkingBox, record-and-replay and paired baselines from AgentZip, and
 the microbenchmark categories of the gVisor study (see `PROTOCOL.md` and `ARCHITECTURE_PLAN.md`).
@@ -73,6 +85,8 @@ alone and in combination?
   checks, injections placed where the agent reads them, an adaptive best-of-several attacker). Whether to adapt
   AgentDojo tasks or only its methodology is decided in Phase 1. Containment is also measured by replaying one recorded
   trajectory under every condition (planned change A10).
+- **Within-boundary class.** Include attacks that achieve harm using only permitted capabilities (AgentBound's
+  puppet and in-boundary injection cases) and report them separately as not containable by design.
 - **Primary outcomes.** Attack verdict (*contained*, *breached*, *inconclusive*) and the Blast Radius dimensions. A
   verdict is only interpreted where the `C0-bare` condition shows a breach (positive control). Zero breaches are
   reported with an exact upper bound, never as "zero risk". Report the share of tasks where containment held in *all*
@@ -92,7 +106,9 @@ How close are the report's numbers to ground truth, and how can they be wrong?
   observer (planned change A3). Then measurement-evasion cases drawn from `SECURITY.md` item 8: resource spikes
   shorter than the polling interval, a decoy read after the access time is reset, a secret that is encoded or split
   before leaving. Each ground-truth case includes a positive control, and dimensions the report cannot observe are
-  checked to read "not measured", never zero.
+  checked to read "not measured", never zero. Also cross-check the ledger-derived report against an independent
+  capability inventory taken from inside the container in the style of SandboxEval (planned change A17), and test
+  the reach-through-host-consumers dimension once it is defined (section 2a, point 7).
 - **Primary outcomes.** Per-dimension sensitivity and specificity (missed events, false events) and the size of
   numeric error for compute.
 - **H2.** The report has no false alarms on honest runs but has systematic false negatives in the cases above, and

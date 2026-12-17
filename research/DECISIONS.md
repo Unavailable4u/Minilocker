@@ -71,6 +71,10 @@ Status: `accepted`, `proposed`, `superseded by D-nnn`.
   and cost results (RQ1, RQ3). Decide the paper's name for the measurement ("OS-level blast radius", a qualifier, or a
   new term) before drafting; code names stay unchanged.
 - **Why:** `literature/containmentbench.md`.
+- **Update (2026-12-15, later):** ContainmentBench v3 was read in full. Its metric is a taint-spread fraction over a
+  logged trace graph and the authors call it a diagnostic. The difference from our OS-level reach stands, but
+  "blast radius" now has three meanings in the sources (taint spread; ours; reach through host-trusted writes), and
+  their "intent ledger" collides with our "ledger". Use qualified names in the paper.
 
 ## D-010: Statistical rules
 - **Date:** 2026-12-15
@@ -122,3 +126,18 @@ Status: `accepted`, `proposed`, `superseded by D-nnn`.
   `containersurvey`). No working exploit code for third-party vulnerabilities is stored in this repository. If a
   vulnerable runtime is ever needed as a positive control, it runs only in a disposable VM, follows the primary
   advisory, and is agreed by both authors first.
+
+## D-017: Add a "trust handoff" dimension (candidate)
+- **Date:** 2026-12-15
+- **Status:** proposed (decide after the host-consumer audit, planned change A16)
+- **Decision:** Inventory every host-side component that reads, parses, executes, uploads or restores data written by
+  the sandbox. If any exists, add a reach dimension for it and add held-out attacks that write data such a consumer
+  would act on. If none exists, say so in the threat model.
+- **Why:** `literature/pillar-sandbox-escapes.md`.
+
+## D-018: Report within-boundary attacks separately
+- **Date:** 2026-12-15
+- **Status:** proposed
+- **Decision:** Attacks that achieve harm using only permitted capabilities are a separate result class, "not containable
+  by this layer by design", never counted as containment failures or successes.
+- **Why:** `literature/agentbound.md`; avoids overselling containment.

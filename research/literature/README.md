@@ -8,7 +8,7 @@ author has read the source, checked the reference details and set the status to 
 
 | Key | Source | Note | Based on |
 | --- | --- | --- | --- |
-| `containmentbench` | Lan et al., arXiv:2607.23999 (v3; v1 PDF also supplied) | [containmentbench.md](containmentbench.md) | v3 full text (HTML); v1 PDF checked in part |
+| `containmentbench` | Lan et al., arXiv:2607.23999v3 (v1 PDF also supplied) | [containmentbench.md](containmentbench.md) | v3 PDF, read in full except appendices |
 | `agentdojo` | Debenedetti et al., NeurIPS 2024 D&B | [agentdojo.md](agentdojo.md) | full PDF |
 | `injecagent` | Zhan et al., arXiv:2403.02691 | [injecagent.md](injecagent.md) | abstract and introduction |
 | `toolemu` | Ruan et al., ICLR 2024 | [toolemu.md](toolemu.md) | abstract and introduction |
@@ -19,24 +19,25 @@ author has read the source, checked the reference details and set the status to 
 | `agentzip` | Li et al., arXiv:2609.11294 | [agentzip.md](agentzip.md) | full PDF |
 | `sidekernel` | Prasakis, arXiv:2610.02456 | [sidekernel.md](sidekernel.md) | full PDF |
 | `ast` | Agent Sandbox Taxonomy v1.0 | [agent-sandbox-taxonomy.md](agent-sandbox-taxonomy.md) | README (grey literature) |
+| `agentbound` | Bühler et al., FSE 2026 | [agentbound.md](agentbound.md) | full PDF, partly read |
+| `sandboxeval` | Rabin et al., arXiv:2504.00018 | [sandboxeval.md](sandboxeval.md) | full PDF, read in full |
+| `pillar2026` | Pillar Security blog, 20 Jul 2026 | [pillar-sandbox-escapes.md](pillar-sandbox-escapes.md) | image-only PDF, OCR plus visual check |
 | `aisandboxstudy` | Andronchik and Lokhmakov, arXiv:2606.08433 | [ai-code-sandboxes-study.md](ai-code-sandboxes-study.md) | PDF, partly read |
 | `containersurvey`, `reeves2021`, `escdet`, `iov2026` | ACM CSUR 2025; Purdue MS thesis 2021; Electronics 2024; ODU undergraduate paper 2026 | [container-escape-literature.md](container-escape-literature.md) | PDFs, partly read |
 | `sysproblem` | Christodorescu et al., arXiv:2605.18991 | [systems-security-position.md](systems-security-position.md) | search results only |
 
 ## Still to obtain or find
-1. The ContainmentBench **latest version** as a PDF (the supplied PDF is v1; the notes rely on v3 read as HTML) and any
-   released code.
+1. ContainmentBench appendices B to K and the anonymized supplementary package (not read).
 2. Part 2 of "AI Code Sandboxes: A Comparative Security Study" if it appears (a search found only Part 1).
 3. Works that ContainmentBench lists as related, by name only, to be found and read before use: Task Shield,
    IntentGuard, RETA, ClawGuard, Progent, Fides, AuthGraph, AttriGuard, AgentWatcher, NeuroTaint, AgentDyn, AgentLAB,
    AutoDojo, PIArena, PISmith, LLMail-Inject, BIPIA.
-4. Works named in the AI Code Sandboxes study, not read: SandboxEval (arXiv:2504.00018), AgentBound
-   (arXiv:2510.21236), a transactional sandboxing paper for coding agents (arXiv:2512.12806), the UK AISI technical
+4. Works named in the AI Code Sandboxes study, not read: a transactional sandboxing paper for coding agents
+   (arXiv:2512.12806), the UK AISI technical
    guidance on sandboxing for AI evaluations (Aug 2025), Marin et al. on execution-environment taxonomy
    (arXiv:2107.03832), and two agent-security surveys it cites (arXiv:2510.23883, arXiv:2603.22928).
-5. Found by search, not read: "AI Sandboxes: A Threat Model, Taxonomy, and Measurement Framework" (arXiv:2606.18532);
-   a news report (CSO Online, 21 Jul 2026) of a Pillar Security disclosure that coding agents can cross sandbox
-   boundaries without breaking the sandbox. Find the primary disclosure before using it; it bears on the threat model.
+5. Found by search, not read: "AI Sandboxes: A Threat Model, Taxonomy, and Measurement Framework" (arXiv:2606.18532).
+   The seven write-ups and the advisories behind the Pillar post (`pillar2026`), which bear on the threat model.
 6. From SideKernel's references, to verify: ceLLMate (arXiv:2512.12594) and the OpenAI and Hugging Face incident report.
 7. arXiv:2611.40996 ("Can the Audit Trail Be Trusted?") on audit-log integrity.
 8. Background not covered yet: tamper-evident logging, honeytokens, attack-surface metrics.

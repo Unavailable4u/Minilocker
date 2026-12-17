@@ -5,9 +5,9 @@
   (7 Jun 2026), cs.CR. Companion repository (Apache-2.0): github.com/orbitalab/RnD-ai-sandboxes-sec-study-part-1.
   License CC BY 4.0. Key: `aisandboxstudy`.
 - **Status:** summarized from `A_Comparative_Security_Study__Part_1_of_2...pdf` (61 pages). I read the abstract,
-  background, methodology, the product table, the start of the attack-surface axis, the cross-axis section 3.1 and the
-  limitations. The other axes (leakage, stackability, CVE history, patch cadence, fuzzing) and the per-product
-  portraits were not read in detail. A search found no Part 2 yet. An author must read it. Unreviewed preprint.
+  background, methodology, the product table, the attack-surface, leakage and stackability axes, the cross-axis section
+  3.1, the threat-model qualification matrix (section 4) and the limitations. The CVE-history, patch-cadence and fuzzing
+  axes and the per-product portraits were not read in detail. A search found no Part 2 yet. An author must read it. Unreviewed preprint.
 
 ## What it is
 An engine-level measurement of how five AI-sandbox products isolate guest code from the host kernel, grouped by
@@ -31,6 +31,12 @@ of defense-in-depth layers, public CVE history, patch cadence, upstream fuzzing 
 - **Patch cadence:** "product pin policy" is the dominant operator-facing variable; downstream lag spans 0 days to
   471+ days, and one product's default orchestrator pin of Firecracker was 399 days behind (their data, as of their
   snapshot).
+- **Information leakage (2.2):** 28 probes per product (140 sub-checks) of what guest code can learn about the host
+  (for example `/proc/cpuinfo`, `/sys/block`, network interfaces). Leaks found: container-based product 10, gVisor 2, one
+  microVM 1, two microVMs 0. Cells that cannot distinguish host from guest are marked inconclusive, not pass.
+- **Stackability (2.3):** tests whether seven hardening layers can be added to each engine: seccomp, AppArmor, SELinux,
+  user namespaces, capability drop, `no_new_privs` and `pids.max`. This is a ready-made list for decomposing MiniLocker's
+  `hardening` layer for ablation (planned change A1).
 - **Method choices:** one pinned bare-metal host and kernel, version-pinned SDKs, product defaults, and a deliberate
   decision *not* to replay CVEs (a single PoC tests one bug, not a class).
 - It disambiguates "sandbox" as engine-level isolation versus LM-emulated environments (ToolEmu), as we plan to do.

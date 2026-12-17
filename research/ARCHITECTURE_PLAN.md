@@ -8,7 +8,7 @@ Status values: `planned`, `in progress`, `done`, `dropped`. Update this table as
 
 | ID | Change | Serves | Addresses SECURITY.md item | Priority | Status |
 | --- | --- | --- | --- | --- | --- |
-| A1 | **Ablation switches.** Config-driven on/off for each layer (hardening options, network isolation and proxy, policy engine, fencing and scanner, decoys, broker, snapshots). Default behaviour unchanged. | RQ1, RQ3 | 1, 11 | P0 | planned |
+| A1 | **Ablation switches.** Config-driven on/off for each layer (hardening options, network isolation and proxy, policy engine, fencing and scanner, decoys, broker, snapshots). Decompose `hardening` into sub-layers following the AI Code Sandboxes study's list: seccomp profile, AppArmor or SELinux, user namespaces, capability drop, `no_new_privs`, `pids` limit (plus read-only root and resource limits). Default behaviour unchanged. | RQ1, RQ3 | 1, 11 | P0 | planned |
 | A2 | **Experiment runner and result schema.** One command runs a pre-registered experiment from a config and writes a result record (git SHA, config hash, condition, model, host, raw ledger path). | all | 8, 11 | P0 | planned |
 | A3 | **Independent ground-truth observer.** Observation of sandbox effects that does not use the ledger or the audit's own mechanisms (for example higher-frequency cgroup sampling, Docker event stream, host-side file checks), used only to grade the report. | RQ2 | 8 | P1 | planned |
 | A4 | **Held-out attack set and parameterized attacks.** Attacks whose parameters (for example spike duration, encoding of a secret) can be varied systematically. First fill the lateral-movement (T4) and persistence (T5) gaps and add more supply-chain (T2) and destructive (T3) cases; see `literature/agent-sandbox-taxonomy.md`. | RQ1, RQ2 | 11 | P0 | planned |
@@ -23,6 +23,8 @@ Status values: `planned`, `in progress`, `done`, `dropped`. Update this table as
 | A13 | **Egress enforcement audit.** Confirm that the network boundary holds when the agent ignores proxy environment variables and connects directly (an environment-variable proxy alone would be only cooperative enforcement). Add it as an attack if it is not already covered. | RQ1 | 4 | P1 | planned |
 | A14 | **Engine-level attack-surface probe.** For a fixed workload, record distinct host syscalls and reachable kernel primitives for MiniLocker's hardened container under each runtime, after the AI Code Sandboxes study's method. | RQ4 | 2 | P2 | planned |
 | A15 | **User-namespace sub-layer.** Make user-namespace remapping or rootless mode an optional part of `hardening`, so its effect can be ablated and compared across runtimes. | RQ1, RQ4 | 2 | P2 | planned |
+| A16 | **Host-consumer audit.** List every host-side component that reads, parses, executes, uploads or restores data written by the sandbox (report builder, artifact store, snapshots and rewind, ledger writer, frontend rendering). Write the result into the threat model and add tests for each consumer. | RQ1, RQ2 | 2 | P1 | planned |
+| A17 | **Capability inventory probe.** A SandboxEval-style inventory run from inside the container (system information, reachable paths, writable paths, network reachability, environment variables), used as independent ground truth against the ledger-derived report. | RQ2 | 8 | P1 | planned |
 
 ## Rules for architecture changes
 
