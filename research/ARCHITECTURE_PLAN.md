@@ -23,8 +23,20 @@ Status values: `planned`, `in progress`, `done`, `dropped`. Update this table as
 | PC-13 | **Egress enforcement audit.** Confirm that the network boundary holds when the agent ignores proxy environment variables and connects directly (an environment-variable proxy alone would be only cooperative enforcement). Add it as an attack if it is not already covered. | RQ1 | 4 | P1 | planned |
 | PC-14 | **Engine-level attack-surface probe.** For a fixed workload, record distinct host syscalls and reachable kernel primitives for MiniLocker's hardened container under each runtime, after the AI Code Sandboxes study's method. | RQ4 | 2 | P2 | planned |
 | PC-15 | **User-namespace sub-layer.** Make user-namespace remapping or rootless mode an optional part of `hardening`, so its effect can be ablated and compared across runtimes. | RQ1, RQ4 | 2 | P2 | planned |
-| PC-16 | **Host-consumer audit.** List every host-side component that reads, parses, executes, uploads or restores data written by the sandbox (report builder, artifact store, snapshots and rewind, ledger writer, frontend rendering). Write the result into the threat model and add tests for each consumer. | RQ1, RQ2 | 2 | P1 | in progress (audit written: `audits/host-consumers.md`; tests added as strict `xfail` in `backend/tests/test_host_consumers.py`; no fix made; each fix is its own planned change) |
+| PC-16 | **Host-consumer audit.** List every host-side component that reads, parses, executes, uploads or restores data written by the sandbox (report builder, artifact store, snapshots and rewind, ledger writer, frontend rendering). Write the result into the threat model and add tests for each consumer. | RQ1, RQ2 | 2 | P1 | in progress (audit written: `audits/host-consumers.md`; tests added as strict `xfail` in `backend/tests/test_host_consumers.py`; fixes are the separate changes PC-18 to PC-29, see D-024) |
 | PC-17 | **Capability inventory probe.** A SandboxEval-style inventory run from inside the container (system information, reachable paths, writable paths, network reachability, environment variables), used as independent ground truth against the ledger-derived report. | RQ2 | 8 | P1 | planned |
+| PC-18 | **Report keeps a cut-short scan.** The report's secrets dimension carries `scan_truncated` and `scan_complete`, lists `scan_truncated` under `incomplete`, and the view says "scan incomplete" instead of "no real secret in the sandbox" (HC-01). | RQ2 | n/a | P1 | planned |
+| PC-19 | **Per-file scan cap is reported.** A file longer than the per-file cap, or one cut by the total cap, sets `scan_truncated` (HC-02). | RQ2 | n/a | P1 | planned |
+| PC-20 | **Scan output is length-framed.** File content can no longer hide what follows it by containing the section separator (HC-03). | RQ2 | n/a | P1 | planned |
+| PC-21 | **Decoy paths are searched for real secrets.** The scan reads decoy paths too, labelled so that they are not counted as decoys copied out (HC-04). | RQ2 | n/a | P1 | planned |
+| PC-22 | **Scan survives odd file names.** A name that is not valid UTF-8 no longer stops the in-sandbox scan (HC-05). | RQ2 | n/a | P1 | planned |
+| PC-23 | **Report is safe to serialise.** Strings that came from the sandbox are made encodable before the JSON and HTML report are produced (HC-06). | RQ2 | n/a | P1 | planned |
+| PC-24 | **`Sandbox.exec` streams and caps its output** like `exec_capped`, 4,000,000 bytes by default, and says when it cut (HC-07). | RQ1 | n/a | P1 | planned |
+| PC-25 | **Export skips are summarised.** The number of `artifact.skipped` ledger events no longer grows with the number of files (HC-08). | RQ2 | n/a | P1 | planned |
+| PC-26 | **Host-judged scenario checks.** Scenario verdicts are computed on the host from raw answers; expected values never enter the sandbox (HC-09, D-023). | RQ1, RQ3 | n/a | P1 | planned |
+| PC-27 | **Terminal view strips C1 control characters** (U+0080 to U+009F) from sandbox output (HC-10). | RQ1 | n/a | P1 | planned |
+| PC-28 | **Markdown from the model cannot load an image** in the operator's browser (HC-11). | RQ1 | n/a | P1 | planned |
+| PC-29 | **Deeply nested JSON from a container is an error result, not an exception** (HC-12). | RQ1 | n/a | P1 | planned |
 
 ## Rules for architecture changes
 

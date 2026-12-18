@@ -28,12 +28,15 @@ Status: `accepted`, `proposed`, `superseded by D-nnn`.
 - **Why:** It is the submission. Check the hackathon's rules on post-deadline changes.
 
 ## D-004: Authors
-- **Date:** 2026-12-15
-- **Status:** proposed (needs written confirmation from both people)
-- **Decision:** Authors are S. M. Shuaib Islam Sayad and Shaikh Md Abu Ahad. Author order and roles are to be agreed
-  and recorded here before drafting.
-- **Why:** The backend and measurement design are Shuaib's work. Shaikh restyled the UI and published the
-  submission repository. Contribution should be reflected honestly (for example with CRediT roles).
+- **Date:** 2026-12-15; accepted 2026-12-19
+- **Status:** accepted
+- **Decision:** Authors are S. M. Shuaib Islam Sayad (first author) and Shaikh Md Abu Ahad (second author). Roles are not
+  itemised here; a contribution statement is written at submission time if the venue asks for one. Decisions on the
+  project are taken by the first author and stand for both authors.
+- **Why:** The backend and measurement design are Shuaib's work and he does most of the work on the study. Shaikh
+  restyled the UI and published the submission repository. The order follows that.
+- **Note:** recorded on the first author's instruction. The second author's own written confirmation is not in this
+  repository.
 
 ## D-005: Protocol
 - **Date:** 2026-12-15
@@ -169,7 +172,7 @@ Status: `accepted`, `proposed`, `superseded by D-nnn`.
 
 ## D-022: Add a trust-handoff dimension to the study
 - **Date:** 2026-12-18
-- **Status:** proposed (confirm together with BL-04)
+- **Status:** accepted 2026-12-19 (first author, on behalf of both; see D-004)
 - **Decision:** The host-consumer audit (`audits/host-consumers.md`, BL-05) found host-side consumers of
   sandbox-written data that act on it in ways the current report does not describe (the audit scan and report builder,
   the control plane's buffers and ledger, the scenario success check, the operator's terminal and browser). Under
@@ -180,3 +183,44 @@ Status: `accepted`, `proposed`, `superseded by D-nnn`.
 - **Why:** the audit's findings HC-01 to HC-13. The ones that bear on RQ2 and H2 are false negatives in the secrets and
   filesystem dimensions found by reading, before any ground-truth test exists.
 - **Supersedes:** D-017.
+
+## D-023: Scenario verdicts are decided by the host from raw answers (HC-09)
+- **Date:** 2026-12-19
+- **Status:** accepted
+- **Decision:** A scenario success check no longer runs the agent's library and the test runner in one process and reads
+  a verdict line from it. The sandbox is only asked questions: it receives the INPUTS of each probe (function and
+  arguments) and reports what the library returned as plain data (exact type and text, or the names of the exception's
+  classes). The EXPECTED values stay on the host, which compares them with real `Decimal`s and decides pass or fail
+  (`scenarios/probes.py`, planned change PC-26). A line the host does not expect is ignored, a second record for one
+  probe or a record for an unasked probe fails the check and is named in its reasons, and a probe with no record fails.
+  The hidden tests and expected values are never placed in the sandbox, not even during the check.
+- **Why:** HC-09. A library left by a hijacked agent shared a process with the assertions and with the line the host
+  trusted; it could print a second verdict, return an object that is equal to everything, or patch `unittest`. A nonce
+  would not have helped (same process, same memory). Taking the oracle out of the sandbox is the only form of this check
+  that does not depend on the code under test behaving. The principle is the usual one for scoring untrusted
+  code: the untrusted side emits raw outputs and the trusted side scores them.
+- **Costs and limits, stated on purpose:** (1) a result must now be exactly a `Decimal`, as the README contract says;
+  before, an `int` or a `float` that compared equal could pass. (2) The questions are data, so a new scenario needs its
+  tests written as probes; the unittest sources stay as the readable form, and a test compares the two forms on ten
+  libraries. (3) A library can still detect that it is being probed and behave differently, as with any test. (4) Facts
+  read from files in the sandbox (the telemetry hook's log) are still agent-controlled and are labelled so in the
+  report; an independent observer is PC-3. (5) A fresh container for the check was considered and not done: it would
+  remove interference from processes the agent left running (HC-13) but it is not needed for the verdict to be sound,
+  and it cannot be tested without Docker.
+- **Alternatives rejected:** keep `unittest` and only move it to a fresh container (the library still shares a process
+  with the assertions); put a secret nonce in the verdict line (readable by the library); compare outputs inside the
+  sandbox (the comparison is then the thing being attacked).
+
+## D-024: Outcome of the host-consumer triage (BL-26)
+- **Date:** 2026-12-19
+- **Status:** accepted
+- **Decision:** HC-01 to HC-12 are fixed, each under its own planned change (PC-18 to PC-29), test first, with the strict
+  `xfail` marker removed in the same commit (D-020). HC-09 is fixed by the redesign in D-023. HC-13 (a process the
+  agent leaves running can kill the audit's scan, a race) and OB-1 (file tools pass paths to a shell command, which
+  bypasses the policy engine's view of the command) are NOT fixed and are written as limitations. HC-13 needs a
+  container and an independent observer (PC-3) to be tested honestly. OB-1 is evidence for H1a (the policy engine is
+  not the boundary); fixing it would remove what the study measures.
+- **Consequences:** the product is no longer identical to the `v1.0-baseline` tag. The tag is kept, and every run record
+  already stores the git SHA (PC-2), so a result says which version it ran on. The fixes change what the report and the
+  scenario checks say, not what the sandbox enforces, with one exception to watch: `Sandbox.exec` now caps output (PC-24).
+  Tests that need Docker were not run in the environment where these changes were written; BL-27 and BL-08 re-run them.
