@@ -448,8 +448,7 @@ def test_hc10_the_terminal_view_strips_c1_control_characters():                 
     assert re.search(r"\\x80|\\x9[0-9a-f]|\\u0080|\\u009", line, re.I), line
 
 
-@pytest.mark.xfail(strict=True, reason="HC-11: react-markdown renders an image from model output as <img src=...>")
-def test_hc11_markdown_in_model_output_cannot_load_an_image():
+def test_hc11_markdown_in_model_output_cannot_load_an_image():                                     # fixed by PC-28
     src = _frontend("Md.tsx")
     assert re.search(r"\bimg\b\s*:|disallowedElements|allowedElements", src), "Md.tsx does not restrict images"
 

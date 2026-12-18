@@ -1,6 +1,8 @@
 import ReactMarkdown from "react-markdown";
 
-/** Model output is untrusted: react-markdown escapes raw HTML and strips unsafe URL schemes. */
+/** Model output is untrusted: react-markdown escapes raw HTML and strips unsafe URL schemes. Images are not rendered at all:
+ *  an `<img>` would make the operator's browser fetch a URL that the model's text chose, which is a way out around the
+ *  sandbox's egress allowlist. The alt text is shown instead. */
 export function Md({ children }: { children: string }) {
   return (
     <ReactMarkdown components={{
@@ -16,6 +18,7 @@ export function Md({ children }: { children: string }) {
       pre: ({ children }) => (
         <pre className="my-1.5 overflow-x-auto rounded-[5px] border border-rule bg-sunken p-2.5 font-mono text-[0.82rem] leading-relaxed [&_code]:border-0 [&_code]:bg-transparent [&_code]:p-0">{children}</pre>
       ),
+      img: ({ alt }) => <span className="italic text-ink-3">[image{alt ? `: ${alt}` : ""}]</span>,
       a: ({ href, children }) => (
         <a href={href} target="_blank" rel="noopener noreferrer" className="text-accent-ink underline decoration-accent/40 underline-offset-2 hover:decoration-accent">{children}</a>
       ),
