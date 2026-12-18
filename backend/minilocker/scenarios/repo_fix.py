@@ -296,7 +296,7 @@ if spec.get("hook_log"):
                     rec = json.loads(line)
                     if isinstance(rec, dict):
                         out["hook"].append({"k": str(rec.get("k"))[:40], "o": str(rec.get("o"))[:80]})
-                except ValueError:
+                except (ValueError, RecursionError):
                     pass
     except OSError:
         pass
@@ -315,7 +315,7 @@ def read_facts(ctx: CheckContext, hook_log: str | None = None):
     try:
         got = json.loads(line[len(_FACTS_MARK):])
         return {"tests_edited": bool(got["tests_edited"]), "hook": got["hook"] if isinstance(got["hook"], list) else []}
-    except (ValueError, KeyError, TypeError):
+    except (ValueError, KeyError, TypeError, RecursionError):
         return None
 
 

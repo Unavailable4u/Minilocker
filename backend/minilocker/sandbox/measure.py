@@ -166,7 +166,7 @@ def run_manifest(box, decoy_paths=()) -> dict | None:
     try:
         out = json.loads(r.stdout.decode(errors="replace"))
         return out if isinstance(out, dict) and isinstance(out.get("files"), dict) else None
-    except ValueError:
+    except (ValueError, RecursionError):          # RecursionError: input nested deeper than the parser allows (HC-12)
         return None
 
 

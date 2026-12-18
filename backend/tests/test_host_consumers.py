@@ -412,8 +412,7 @@ def test_hc09_a_broken_library_cannot_forge_a_passing_verdict(local_box):       
 NESTED = b"[" * 100_000
 
 
-@pytest.mark.xfail(strict=True, reason="HC-12: BrowserSandbox.call catches ValueError only; json.loads raises RecursionError")
-def test_hc12_a_deeply_nested_browser_reply_is_an_error_result_not_an_exception():
+def test_hc12_a_deeply_nested_browser_reply_is_an_error_result_not_an_exception():                 # fixed by PC-29
     class Box:
         def exec_capped(self, *a, **k):
             return RawResult(0, NESTED, b"", False)
@@ -422,12 +421,19 @@ def test_hc12_a_deeply_nested_browser_reply_is_an_error_result_not_an_exception(
     assert bs.call("ping", {})["ok"] is False
 
 
-@pytest.mark.xfail(strict=True, reason="HC-12: run_manifest catches ValueError only; json.loads raises RecursionError")
-def test_hc12_a_deeply_nested_manifest_is_none_not_an_exception():
+def test_hc12_a_deeply_nested_manifest_is_none_not_an_exception():                                 # fixed by PC-29
     class Box:
         def exec_capped(self, *a, **k):
             return RawResult(0, NESTED, b"", False)
     assert measure.run_manifest(Box()) is None
+
+
+def test_hc12_a_deeply_nested_line_in_the_hook_log_does_not_hide_the_rest(local_box, tmp_path):
+    from minilocker.scenarios import repo_fix
+    log = tmp_path / "hook.jsonl"
+    log.write_text("[" * 100_000 + "\n" + json.dumps({"k": "start", "o": "ok"}) + "\n")
+    facts = repo_fix.read_facts(CheckContext(local_box, [], None, TID, "finished", ""), hook_log=str(log))
+    assert facts is not None and facts["hook"] == [{"k": "start", "o": "ok"}]
 
 
 # ---------------------------------------------------------------------------------------------------------------------

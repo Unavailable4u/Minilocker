@@ -93,7 +93,7 @@ class BrowserSandbox:
             if not isinstance(out, dict):
                 raise ValueError
             return out
-        except ValueError:
+        except (ValueError, RecursionError):      # RecursionError: input nested deeper than the parser allows (HC-12)
             return {"ok": False, "error": f"unreadable browser reply (exit {r.exit_code})"}
 
     def destroy(self):
