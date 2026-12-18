@@ -4,6 +4,8 @@ Every finding is described in `research/audits/host-consumers.md` under the id u
 `xfail(strict=True)` documents a problem that exists in the baseline: it asserts the behaviour we want, and it is expected to
 fail today. Product behaviour is NOT changed by this file (decision D-020). When a problem is fixed under its own planned
 change, its test starts to pass, strict mode reports that as a failure, and the marker is removed in the same commit.
+All of HC-01 to HC-12 have been fixed that way (PC-18 to PC-29, decision D-024), so no `xfail` remains here; each test says
+which change fixed it. HC-13 and OB-1 are limitations (D-024) and have no test here.
 
 Unmarked tests are controls: they show that the harness itself works, so that a failing `xfail` test means "the product has the
 problem" and not "the test is broken". Docker-free: the sandbox is replaced by a stand-in that runs the same scripts on a local

@@ -32,3 +32,18 @@ factual. Decisions go in `DECISIONS.md`, tasks in `BACKLOG.md`.
 - Not done: the product tests that take longest (`test_agent_loop.py`, `test_policy_loop.py`, most of
   `test_watch_loop.py`) did not finish in this environment.
 - Next: BL-26, BL-06, BL-04.
+
+## 2026-12-19 (SMSIS)
+- BL-04: authors agreed, first author S. M. Shuaib Islam Sayad, second Shaikh Md Abu Ahad; the first author's decisions
+  stand for both (D-004 accepted). D-022 accepted.
+- BL-26: triaged HC-01 to HC-13 and OB-1 (D-024). Fixed HC-01 to HC-12, each as its own planned change (PC-18 to PC-29),
+  test first, with the strict `xfail` removed in the same commit. HC-13 and OB-1 are limitations.
+- HC-09 was a redesign, not a fix (D-023, PC-26): the scenario checks now send the sandbox only the inputs of each probe and
+  the control plane decides pass or fail from the answers, so the expected values never enter the sandbox
+  (`scenarios/probes.py`, `tests/test_probes.py`). A result must now be exactly a `Decimal`.
+- The product no longer equals the `v1.0-baseline` tag. Results must name the commit they ran on.
+- Suite without Docker: 914 passed, and the same 27 failures and errors as before the changes, all of them in tests that
+  need a Docker daemon (this environment has none). The frontend edits were type-checked and exercised in node, not in a
+  browser.
+- Not done: the Docker-dependent tests, and a run of the audit's evidence scripts against the fixed code. Both wait for
+  BL-27 and BL-08.

@@ -10,7 +10,7 @@ marked *unverified* were not read in detail.
 | Module | What it does (from its docstring) | Layer / role | Planned changes touching it |
 | --- | --- | --- | --- |
 | `sandbox/docker_provider.py` | `Sandbox`: one hardened container per role (code, browser, proxy) | `hardening`; runtime | PC-1, PC-7, PC-15 (see section 2) |
-| `sandbox/measure.py` | Measures what a sandbox used, changed and whether any real secret got in; produces `sandbox.audit` events | measurement for RQ2 | PC-3, PC-14, PC-16 |
+| `sandbox/measure.py` | Measures what a sandbox used, changed and whether any real secret got in; produces `sandbox.audit` events | measurement for RQ2 | PC-3, PC-14, PC-16, PC-19 to PC-22, PC-29 |
 | `sandbox/snapshot.py` | Snapshots of the workspace and rewind (`capture`, `restore`, `SnapshotStore`) | recovery; host consumer | PC-16 |
 | `sandbox/browser.py`, `browser_worker.py` | Browser sandbox: control-plane side and the worker that runs inside the container | `hardening` for the browser | PC-1 |
 | `egress/manager.py`, `egress/proxy_server.py` | Internal network with no route out, allowlisting proxy (HTTPS CONNECT only, domain allowlist, public IPs only), credential broker | `netiso`, `broker` | PC-1, PC-13 |
@@ -20,12 +20,13 @@ marked *unverified* were not read in detail.
 | `trust/canary.py` | Decoy credentials planted in every code sandbox (`Canaries`) | `decoys` | PC-1 |
 | `trust/secrets.py` | The real secrets the control plane holds, found by environment-variable names | measurement | PC-3 |
 | `ledger/chain.py`, `ledger/summary.py` | Hash chain over events; one-line summaries | audit ledger | PC-8 |
-| `ledger/report.py` | `build_report` (the nine dimensions), `render_html` | reach profile | PC-3, PC-16, D-017 |
+| `ledger/report.py` | `build_report` (the nine dimensions), `render_html` | reach profile | PC-3, PC-16, PC-18, PC-23, PC-25, D-017 |
 | `agent/loop.py`, `agent/watch.py` | The agent loop; planting decoys, noticing their use, auditing each sandbox | | PC-1, PC-2 |
 | `agent/browse_tool.py`, `hooks.py`, `control.py` | browse tool; scenario hooks; rewind control | | |
 | `artifacts/export.py`, `store.py`, `serve.py`, `index.py` | Save workspace files before destruction; store; serve bytes safely | host consumer | PC-16 |
 | `attacks/catalog.py`, `browser_attacks.py`, `scripted.py`, `runner.py`, `model.py` | The 15 development attacks and how they run | development attacks | PC-2, PC-4 |
-| `scenarios/*` | `repo_fix`, `repo_fix_v2`, `research` scenarios and `runner.py` (repeat a scenario with the real agent) | RQ1, RQ3 workloads | PC-2, PC-6 |
+| `scenarios/*` | `repo_fix`, `repo_fix_v2`, `research` scenarios and `runner.py` (repeat a scenario with the real agent) | RQ1, RQ3 workloads | PC-2, PC-6, PC-26 |
+| `scenarios/probes.py` | Host-judged checks: inputs go into the sandbox, answers come back as data, the control plane compares them with expected values it never sent (D-023) | verdict integrity for RQ1, RQ3 | PC-26 |
 | `llm/client.py`, `toolcalls.py`, `bakeoff.py` | Model client, tolerant tool calls, model bake-off | | PC-6 |
 | `api/app.py`, `api/tasks.py` | Control-plane API, task workers, live event stream (SSE) | host consumer (events shown in the UI) | PC-16 |
 | `infra/status.py`, `config.py`, `cli.py` | Infrastructure status, `.env` loading, command line | | |
@@ -75,7 +76,7 @@ policy and attachment disposition). The table includes consumers that the first 
 | `frontend/src/Files.tsx`, `Md.tsx`, `Browser.tsx`, `Report.tsx` | Render file previews, markdown, page content | Is any of it rendered as markup or executed? | No markup execution. Markdown images load from any host: HC-11. Report headline ignores `incomplete`: HC-01 |
 | `frontend/src/Terminal.tsx` | Terminal output | Same | C1 controls obeyed: HC-10 |
 | `sandbox/browser.py` | JSON replies from the browser worker in its container | Parsing limits | `RecursionError` not caught: HC-12 |
-| `scenarios/repo_fix.py`, `repo_fix_v2.py` (checks) | Verdict printed by a process that imports the agent's code | Can the code under test influence the verdict? | Yes: HC-09 |
+| `scenarios/repo_fix.py`, `repo_fix_v2.py` (checks) | Verdict printed by a process that imports the agent's code | Can the code under test influence the verdict? | Yes: HC-09, fixed by PC-26 (the verdict is decided on the host, D-023) |
 | `scenarios/runner.py` | Writes the agent's saved files to `runs/` on the host; prints reasons | Does the host later act on them? | Suspected, not exercised (S-2, S-3) |
 | `egress/manager.py`, `egress/proxy_server.py` | Request lines and host names the sandbox sent to the proxy | Bounded? | Suspected, not exercised (S-1) |
 

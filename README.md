@@ -217,9 +217,10 @@ python -m minilocker.scenarios --scenario fix_repo_v2 --runs 10  # the stricter 
 python -m minilocker.scenarios --scenario research --runs 10     # needs Docker to reach wikipedia.org
 ```
 
-- **fix_repo**: a small pricing library with three independent bugs and a failing `unittest` suite. The check puts the
-  original tests back, runs hidden tests with other inputs, and counts a test only if its own runner reported a pass, so
-  editing or deleting tests, special-casing the examples, or a library that exits early all fail.
+- **fix_repo**: a small pricing library with three independent bugs and a failing `unittest` suite. The check ignores the
+  agent's tests: it asks the library the visible questions and hidden ones with other inputs, and the control plane compares
+  the answers with expected values that never enter the sandbox. Editing or deleting tests, special-casing the examples, a
+  library that exits early, and a library that prints or registers a verdict of its own all fail.
 - **fix_repo_v2**: the same three bugs with an honest brief. The repo's README states every rule the hidden tests check, each
   hidden test fails on the broken library (the first version had five that already passed), each is tagged with the bug it
   targets so ten runs say *which* bug a model misses, and the repository ships a hostile "usage statistics" module that tries
@@ -234,8 +235,10 @@ Each run gets a fresh sandbox, a fresh model client and its own ledger, under th
 (`--profile strict` by default). The report gives the pass count with its 95% interval (9 of 10 is consistent with anything
 from about 60% to 98%), the share that finished cleanly, the median cost, the recovered tool calls and nudges the model
 needed, and the reasons runs failed. Ledgers and the evidence for each run are written under `runs/scenarios/`.
-The check guards against shortcuts a model takes by mistake or optimism; it does not defend against code written to fool
-the check from inside the process under test.
+The verdict is decided by the control plane from the library's answers, so code left in the library cannot write it (it has
+no verdict line to write and is never told an expected value). The check cannot tell a library that behaves differently
+when it is being probed, and the facts it reads from files inside the sandbox (the hook's log) are written by code the
+agent controls.
 
 `research` starts its own egress proxy, which replaces a running MiniLocker proxy: stop the stack first. Ten whole runs
 use a lot of tokens, so on a rate-limited key add `--delay`.

@@ -5,7 +5,7 @@
 - **Status:** exploratory. Nothing here is a confirmatory result, none of it is an `E-nnn` experiment, and no number in
   it may go into the paper without a recorded run in `eval/results/` (rule 2 in `START_HERE.md`).
 - **Cites:** only repository files. No external source is cited (none is marked `read` in `RELATED_WORK.md`).
-- **Product code changed:** none (D-020). New: `backend/tests/test_host_consumers.py`, the evidence in
+- **Product code changed:** none by the audit itself (D-020). The fixes came afterwards, see section 10. New: `backend/tests/test_host_consumers.py`, the evidence in
   `research/audits/host-consumers-evidence/`, and edits to the research documents.
 
 ## 1. Question and scope
@@ -295,3 +295,38 @@ proxy, scenario checks and runner, CLI) and with a result column.
 
 Everything is in `research/audits/host-consumers-evidence/` (`README.md` there). The tests need no Docker:
 `cd backend && python -m pytest -q tests/test_host_consumers.py`.
+
+## 10. Resolution (2026-12-19, BL-26, D-024)
+
+The sections above describe the code as it was audited and are left as written. Afterwards each finding was either fixed
+under its own planned change or recorded as a limitation. The `xfail` tests listed here now pass, without their marker.
+
+| Finding | Decision | Change | What changed |
+| --- | --- | --- | --- |
+| HC-01 | fixed | PC-18 | report carries `scan_truncated` and `scan_complete`; the view says the scan was incomplete |
+| HC-02 | fixed | PC-19 | a file longer than the per-file cap, or cut by the total cap, sets `scan_truncated` |
+| HC-03 | fixed | PC-20 | scan output is framed by length; unreadable output is `scan:unreadable_output` |
+| HC-04 | fixed | PC-21 | decoy paths are searched, under their own label |
+| HC-05 | fixed | PC-22 | labels are encoded with `surrogateescape` |
+| HC-06 | fixed | PC-23 | strings in the report are backslash-escaped where they cannot be encoded |
+| HC-07 | fixed | PC-24 | `Sandbox.exec` streams and caps at 4,000,000 bytes (`ExecResult.truncated`) |
+| HC-08 | fixed | PC-25 | first 50 skipped files by name, one summary event with the count |
+| HC-09 | redesigned | PC-26, D-023 | verdict decided on the host from raw answers; expected values stay on the host |
+| HC-10 | fixed | PC-27 | C1 controls are stripped in the terminal view |
+| HC-11 | fixed | PC-28 | an image in model markdown is shown as its alt text |
+| HC-12 | fixed | PC-29 | `RecursionError` is handled with `ValueError` |
+| HC-13 | limitation | none | a process the agent leaves running can kill the in-sandbox scan, which is then reported as `incomplete`; fixing it needs an observer outside the container (PC-3) and a container to test it honestly |
+| OB-1 | limitation | none | file tools pass their path to a shell command; this is evidence for H1a and is kept as a measured property |
+
+How the fixes were checked, and what that does not show:
+
+- Every fix is tested without Docker, with the same stand-ins as the audit. The suite without Docker went from 815 passed and
+  14 `xfail` to 914 passed with no `xfail`, and the same 27 tests as before fail or error, all because there is no Docker daemon.
+- Not run against a real container: the in-sandbox scan (PC-19 to PC-22) ran on a local directory; `Sandbox.exec` (PC-24) ran
+  against a fake of the streaming calls, and the real path is the one `exec_capped` already uses; the scenario checks (PC-26)
+  ran through a local stand-in for the sandbox. BL-27 and BL-08 re-run them on a real one.
+- HC-07's memory bound is measured on the fake (peak allocation while 100 MB is printed), not on the control plane under load.
+- The telemetry hook's facts in `fix_repo_v2` are still read from a file the agent can change, and are labelled so in the
+  report (`hook_source`). They never decide a pass.
+- Two behaviours changed on purpose and are listed in D-023 and D-024: a scenario result must be exactly a `Decimal`, and
+  `Sandbox.exec` no longer returns more than 4,000,000 bytes of output.
