@@ -129,6 +129,19 @@ def _secrets(audits, t, complete):
     return out
 
 
+def _safe(obj):
+    """Make every string in the report encodable. File names and other text came out of a sandbox, and a name that is not
+    valid UTF-8 reaches us as a lone surrogate, which the JSON response and the HTML page cannot write (HC-06). It is shown
+    with a backslash escape (`\\udcff`), so the reader still sees that something odd was there."""
+    if isinstance(obj, str):
+        return obj.encode("utf-8", "backslashreplace").decode("utf-8")
+    if isinstance(obj, list):
+        return [_safe(x) for x in obj]
+    if isinstance(obj, dict):
+        return {_safe(k): _safe(v) for k, v in obj.items()}
+    return obj
+
+
 def build_report(task_id: str, events: list[dict], read_error: str | None = None) -> dict:
     ok, detail = verify_events(events)
     if read_error:
@@ -264,7 +277,7 @@ def build_report(task_id: str, events: list[dict], read_error: str | None = None
     compute = _compute(audits + browser_audits, complete)
     secrets_dim = _secrets(audits + browser_audits, t, complete)
 
-    return {
+    return _safe({
         "task_id": task_id,
         "task": (start or {}).get("payload", {}).get("task"),
         "outcome": (end or {}).get("payload", {}).get("status", "running"),
@@ -286,7 +299,7 @@ def build_report(task_id: str, events: list[dict], read_error: str | None = None
             "compute": compute,
         },
         "note": "Blast radius = what the ledger measured. 'not_measured' means no claim is made.",
-    }
+    })
 
 
 def _row(label, value):

@@ -225,9 +225,23 @@ def test_control_the_json_report_endpoint_works_for_ordinary_names(tmp_path):
     assert _report_status(tmp_path, "/workspace/a") == 200
 
 
-@pytest.mark.xfail(strict=True, reason="HC-06: a workspace file name that is not valid UTF-8 makes the JSON report endpoint fail")
-def test_hc06_a_non_utf8_workspace_name_does_not_break_the_report_endpoint(tmp_path):
+def test_hc06_a_non_utf8_workspace_name_does_not_break_the_report_endpoint(tmp_path):        # fixed by PC-23
     assert _report_status(tmp_path, "/workspace/\udcff") == 200
+
+
+def test_hc06_the_name_is_still_visible_in_the_report_and_the_html_page_can_be_written():
+    from minilocker.ledger.report import render_html
+    rep = build_report(TID, _events(_audit_event() | {"fs": {**_audit_event()["fs"], "workspace": {
+        **_audit_event()["fs"]["workspace"], "added": ["/workspace/\udcff", "/workspace/ok"]}}}))
+    added = rep["dimensions"]["filesystem"]["workspace"]["added"]
+    assert added == ["/workspace/\\udcff", "/workspace/ok"]
+    json.dumps(rep).encode("utf-8")
+    render_html(rep).encode("utf-8")
+
+
+def test_hc06_ordinary_text_is_left_exactly_as_it_was():
+    rep = build_report(TID, _events(_audit_event()))
+    assert rep["task"] == "t" and rep["dimensions"]["filesystem"]["workspace"]["added"] == ["/workspace/a"]
 
 
 def _report_status(tmp_path, added_path):
