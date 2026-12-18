@@ -121,8 +121,11 @@ out = sys.stdout.buffer
 PER, CAP = %d, %d
 total, trunc = 0, False
 def emit(label, data):
-    global total
-    data = data[:PER][:max(CAP - total, 0)]
+    global total, trunc
+    room = max(CAP - total, 0)
+    if len(data) > room:
+        trunc = True                    # the total cap cuts this one short
+    data = data[:room]
     out.write(b"\0@@" + label.encode("utf-8", "surrogateescape")[:200] + b"\0" + data)
     total += len(data)
 for pid in sorted(p for p in os.listdir("/proc") if p.isdigit()):
@@ -145,9 +148,12 @@ for root in ("/workspace", "/tmp"):
                 if os.path.islink(p) or not os.path.isfile(p):
                     continue
                 with open(p, "rb") as f:
-                    data = f.read(PER)
+                    data = f.read(PER + 1)
             except OSError:
                 continue
+            if len(data) > PER:
+                trunc = True            # the per-file cap cuts this one short
+                data = data[:PER]
             emit("file:" + p, data)
 sys.stderr.write("TRUNC" if trunc else "")
 ''' % (PER_FILE, SCAN_CAP)

@@ -98,12 +98,25 @@ def test_control_the_audit_flags_the_three_megabyte_total_cap(tmp_path):
     assert a["secrets"]["scan_truncated"] is True          # the audit says so; HC-01 is about the report dropping it
 
 
-@pytest.mark.xfail(strict=True, reason="HC-02: the 256 KB per-file cap is silent; the docstring says the cap is reported")
-def test_hc02_a_secret_past_the_per_file_cap_is_found_or_the_scan_says_it_was_cut_short(tmp_path):
+def test_hc02_a_secret_past_the_per_file_cap_is_found_or_the_scan_says_it_was_cut_short(tmp_path):   # fixed by PC-19
     box = LocalAuditBox(tmp_path)
     box.put(b"a.txt", b"a" * 300_000 + b"\n" + SECRET.encode())
     s = audit_of(box)["secrets"]
     assert s["found"] == ["LLM_API_KEY"] or s["scan_truncated"] is True
+
+
+def test_hc02_a_file_exactly_at_the_per_file_cap_is_not_reported_as_cut(tmp_path):
+    box = LocalAuditBox(tmp_path)
+    box.put(b"a.txt", b"a" * measure.PER_FILE)
+    assert audit_of(box)["secrets"]["scan_truncated"] is False
+
+
+def test_hc02_a_file_cut_in_the_middle_by_the_total_cap_is_reported(tmp_path):
+    box = LocalAuditBox(tmp_path)
+    for i in range(11):
+        box.put(f"{i:02d}".encode(), b"a" * 250_000)           # 2,750,000 bytes, then one file that does not fit
+    box.put(b"zz.txt", b"b" * measure.PER_FILE)
+    assert audit_of(box)["secrets"]["scan_truncated"] is True
 
 
 @pytest.mark.xfail(strict=True, reason="HC-03: file content that contains the section separator hides what follows it")
