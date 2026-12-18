@@ -19,12 +19,16 @@ def _client():
     return _client_cache
 
 
+EXEC_MAX_BYTES = 4_000_000      # most stdout that Sandbox.exec keeps, as for exec_capped's default
+
+
 @dataclass
 class ExecResult:
     exit_code: int
     stdout: str
     stderr: str
     timed_out: bool
+    truncated: bool = False     # the command printed more than the cap; the rest was read and thrown away
 
 
 @dataclass
@@ -98,29 +102,16 @@ class Sandbox:
             self.ip = self.container.attrs["NetworkSettings"][
                 "Networks"][egress.internal_network]["IPAddress"]
 
-    def exec(self, cmd: str, timeout_s: int = 30) -> ExecResult:
-        box = {}
-
-        def work():
-            try:
-                code, (out, err) = self.container.exec_run(["sh", "-c", cmd], demux=True, **self._exec_env())
-                box["r"] = (code, out or b"", err or b"")
-            except Exception as e:  # container killed mid-exec
-                box["err"] = e
-
-        t = threading.Thread(target=work, daemon=True)
-        t.start()
-        t.join(timeout_s)
-        if t.is_alive():
-            self.container.kill()  # hard deadline: kill the container, not just the process
-            self.dead = True
-            t.join(5)
-            return ExecResult(137, "", "", True)
-        if "r" not in box:
-            return ExecResult(137, "", str(box.get("err", "")), True)
-        code, out, err = box["r"]
-        return ExecResult(code, out.decode(errors="replace"),
-                          err.decode(errors="replace"), False)
+    def exec(self, cmd: str, timeout_s: int = 30, max_bytes: int = EXEC_MAX_BYTES) -> ExecResult:
+        """Run `cmd` in a shell. Output is streamed and capped, never buffered whole: a command that prints without end
+        costs the control plane at most `max_bytes` (and the container's own limits), not memory in proportion to what it
+        wrote (HC-07). Same hard deadline as before: on timeout the whole container is killed."""
+        raw = self.exec_capped(["sh", "-c", cmd], timeout_s=timeout_s, max_bytes=max_bytes)
+        if raw.timed_out:
+            # killed by the deadline: nothing it printed is kept (as before). A failure to run at all keeps its reason.
+            return ExecResult(137, "", "" if self.dead else raw.stderr.decode(errors="replace"), True)
+        return ExecResult(raw.exit_code, raw.stdout.decode(errors="replace"), raw.stderr.decode(errors="replace"), False,
+                          raw.truncated)
 
     def exec_capped(self, argv: list, timeout_s: int = 30, max_bytes: int = 4_000_000) -> RawResult:
         """Run argv (no shell) and stream its output, keeping at most max_bytes of stdout.

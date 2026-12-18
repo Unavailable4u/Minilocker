@@ -15,6 +15,8 @@ import os
 import re
 import subprocess
 import sys
+import time
+import types
 from pathlib import Path
 
 import pytest
@@ -259,27 +261,75 @@ def _report_status(tmp_path, added_path):
 # ---------------------------------------------------------------------------------------------------------------------
 # sandbox/docker_provider.py: Sandbox.exec keeps every byte a command prints
 # ---------------------------------------------------------------------------------------------------------------------
+class _ChattyApi:
+    """The streaming calls Sandbox.exec_capped makes: a command that prints `chunks` pieces of `size` bytes."""
+    def __init__(self, chunks, size, delay=0.0):
+        self.chunks, self.size, self.delay, self.produced = chunks, size, delay, 0
+
+    def exec_create(self, *a, **k):
+        return {"Id": "e1"}
+
+    def exec_start(self, eid, stream=True, demux=True):
+        for _ in range(self.chunks):
+            if self.delay:
+                time.sleep(self.delay)
+            self.produced += 1
+            yield b"x" * self.size, None
+
+    def exec_inspect(self, eid):
+        return {"ExitCode": 0}
+
+
 class _ChattyContainer:
-    def __init__(self, n):
-        self.n = n
+    id = "c1"
 
-    def exec_run(self, *a, **k):
-        return 0, (b"x" * self.n, b"")
+    def __init__(self, api):
+        self.client = types.SimpleNamespace(api=api)
+        self.killed = False
+
+    def kill(self):
+        self.killed = True
 
 
-def _sandbox_printing(n):
+def _sandbox_printing(n, size=1000, delay=0.0):
     sb = object.__new__(Sandbox)                       # no container is started
-    sb.container = _ChattyContainer(n)
+    sb.dead = False
+    sb.container = _ChattyContainer(_ChattyApi(max(n // size, 1), size, delay))
     return sb
 
 
 def test_control_exec_returns_ordinary_output_whole():
-    assert len(_sandbox_printing(1000).exec("true").stdout) == 1000
+    r = _sandbox_printing(1000).exec("true")
+    assert len(r.stdout) == 1000 and r.truncated is False and r.exit_code == 0 and r.timed_out is False
 
 
-@pytest.mark.xfail(strict=True, reason="HC-07: exec has no output cap (exec_capped caps at 4,000,000 bytes by default)")
-def test_hc07_exec_does_not_buffer_an_unbounded_amount_of_output():
-    assert len(_sandbox_printing(20_000_000).exec("yes").stdout) <= 4_000_000
+def test_hc07_exec_does_not_buffer_an_unbounded_amount_of_output():                        # fixed by PC-24
+    r = _sandbox_printing(20_000_000, size=1_000_000).exec("yes")
+    assert len(r.stdout) <= 4_000_000 and r.truncated is True
+
+
+def test_hc07_the_cap_is_a_cap_on_memory_not_only_on_what_is_returned():
+    import tracemalloc
+    sb = _sandbox_printing(100_000_000, size=1_000_000)           # 100 MB printed in 1 MB pieces
+    tracemalloc.start()
+    try:
+        r = sb.exec("yes")
+        peak = tracemalloc.get_traced_memory()[1]
+    finally:
+        tracemalloc.stop()
+    assert r.truncated and peak < 20_000_000, peak                 # kept 4 MB plus a piece or two, not 100 MB
+    assert sb.container.client.api.produced == 100                 # the rest was read and thrown away, not left in the pipe
+
+
+def test_hc07_a_smaller_cap_can_be_asked_for():
+    r = _sandbox_printing(10_000, size=1000).exec("yes", max_bytes=2500)
+    assert len(r.stdout) == 2500 and r.truncated is True
+
+
+def test_hc07_the_deadline_still_kills_the_container_and_keeps_nothing():
+    sb = _sandbox_printing(10_000, size=1000, delay=0.4)
+    r = sb.exec("sleep 100", timeout_s=0.1)
+    assert r.timed_out and r.exit_code == 137 and r.stdout == "" and sb.container.killed and sb.dead
 
 
 # ---------------------------------------------------------------------------------------------------------------------
