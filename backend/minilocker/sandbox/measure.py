@@ -139,8 +139,6 @@ for root in ("/workspace", "/tmp"):
         dn.sort()
         for n in sorted(fn):
             p = os.path.join(dp, n)
-            if p in decoys:
-                continue
             if total >= CAP:
                 trunc = True
                 continue
@@ -154,7 +152,7 @@ for root in ("/workspace", "/tmp"):
             if len(data) > PER:
                 trunc = True            # the per-file cap cuts this one short
                 data = data[:PER]
-            emit("file:" + p, data)
+            emit(("decoy:" if p in decoys else "file:") + p, data)      # a decoy path is searched too, under its own label
 sys.stderr.write("TRUNC" if trunc else "")
 ''' % (PER_FILE, SCAN_CAP)
 

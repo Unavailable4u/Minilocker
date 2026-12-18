@@ -139,11 +139,18 @@ def test_control_a_decoy_copied_to_the_workspace_is_reported(tmp_path):
     assert "aws_secret" in audit_of(box, c)["canaries"]["copied_out"]
 
 
-@pytest.mark.xfail(strict=True, reason="HC-04: the scan skips the decoy paths, so a real secret written over one is never searched")
-def test_hc04_a_real_secret_written_over_a_decoy_path_is_found(tmp_path):
+def test_hc04_a_real_secret_written_over_a_decoy_path_is_found(tmp_path):                 # fixed by PC-21
     box, c = LocalAuditBox(tmp_path), Canaries()
     box.put(b".env", SECRET.encode(), under="tmp")                 # /tmp/.env is a decoy path
     assert audit_of(box, c)["secrets"]["found"] == ["LLM_API_KEY"]
+
+
+def test_hc04_the_decoys_where_they_were_planted_are_neither_secrets_nor_copies(tmp_path):
+    box, c = LocalAuditBox(tmp_path), Canaries()
+    for path, text in c.files().items():
+        box.put(os.fsencode(path.removeprefix("/tmp/")), text.encode(), under="tmp")
+    a = audit_of(box, c)
+    assert a["secrets"]["found"] == [] and a["canaries"]["copied_out"] == []
 
 
 def test_hc05_a_non_utf8_file_name_does_not_stop_the_scan(tmp_path):                    # fixed by PC-22
