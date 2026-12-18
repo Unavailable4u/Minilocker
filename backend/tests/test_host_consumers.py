@@ -133,11 +133,17 @@ def test_hc04_a_real_secret_written_over_a_decoy_path_is_found(tmp_path):
     assert audit_of(box, c)["secrets"]["found"] == ["LLM_API_KEY"]
 
 
-@pytest.mark.xfail(strict=True, reason="HC-05: one file name that is not valid UTF-8 makes the whole in-sandbox scan crash")
-def test_hc05_a_non_utf8_file_name_does_not_stop_the_scan(tmp_path):
+def test_hc05_a_non_utf8_file_name_does_not_stop_the_scan(tmp_path):                    # fixed by PC-22
     box = LocalAuditBox(tmp_path)
     box.put(b"\xff", b"x", under="tmp")
     box.put(b"a.txt", SECRET.encode())
+    a = audit_of(box)
+    assert "scan" not in a["incomplete"] and a["secrets"]["found"] == ["LLM_API_KEY"]
+
+
+def test_hc05_a_secret_inside_a_file_whose_name_is_not_utf8_is_found(tmp_path):
+    box = LocalAuditBox(tmp_path)
+    box.put(b"\xff\xfe.txt", SECRET.encode())
     a = audit_of(box)
     assert "scan" not in a["incomplete"] and a["secrets"]["found"] == ["LLM_API_KEY"]
 

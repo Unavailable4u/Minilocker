@@ -123,7 +123,7 @@ total, trunc = 0, False
 def emit(label, data):
     global total
     data = data[:PER][:max(CAP - total, 0)]
-    out.write(b"\0@@" + label.encode()[:200] + b"\0" + data)
+    out.write(b"\0@@" + label.encode("utf-8", "surrogateescape")[:200] + b"\0" + data)
     total += len(data)
 for pid in sorted(p for p in os.listdir("/proc") if p.isdigit()):
     try:
