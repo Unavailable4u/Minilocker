@@ -241,7 +241,7 @@ def build_report(task_id: str, events: list[dict], read_error: str | None = None
             "files": sum(1 for e in stored if e["payload"].get("kind") == "file"),
             "screenshots": sum(1 for e in stored if e["payload"].get("kind") == "screenshot"),
             "bytes": sum(e["payload"].get("bytes", 0) for e in stored),
-            "skipped": len(skipped),
+            "skipped": sum(e["payload"].get("count", 1) for e in skipped),      # a summary event stands for many files
             "failed": len(art_failed),
             "evidence": _ids(stored + skipped + art_failed),
         }

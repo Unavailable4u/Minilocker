@@ -354,9 +354,25 @@ def test_control_every_skipped_file_below_the_cap_is_logged():
     assert _skipped_events(10) == 10
 
 
-@pytest.mark.xfail(strict=True, reason="HC-08: the number of artifact.skipped ledger events grows with the number of files")
-def test_hc08_the_number_of_skip_events_does_not_grow_with_the_number_of_files():
+def test_hc08_the_number_of_skip_events_does_not_grow_with_the_number_of_files():              # fixed by PC-25
     assert _skipped_events(20_000) == _skipped_events(5_000)
+
+
+def test_hc08_no_skipped_file_is_lost_from_the_count():
+    raw = b"".join(json.dumps({"skip": f"f{i}", "reason": "limit", "n": 0}).encode() + b"\n" for i in range(5_000))
+    evs = []
+    got = export_workspace(_ExportBox(raw), MemoryArtifactStore(), TID, lambda actor, typ, payload=None: evs.append((typ, payload)))
+    summary = [p for t, p in evs if t == "artifact.skipped" and p.get("reason") == "summary"]
+    assert got["skipped"] == 5_000 and len(summary) == 1 and summary[0]["count"] == 5_000 - 50
+
+
+def test_hc08_the_report_counts_the_files_a_summary_event_stands_for():
+    led = Ledger(TID)
+    led.append("user", "task.start", {"task": "t", "profile": "strict"})
+    led.append("artifact", "artifact.skipped", {"name": "a", "reason": "limit", "bytes": 1})
+    led.append("artifact", "artifact.skipped", {"name": "(more files)", "reason": "summary", "bytes": None, "count": 4_999})
+    led.append("agent", "task.end", {"status": "finished", "steps": 1, "summary": ""})
+    assert build_report(TID, led.events)["dimensions"]["artifacts"]["skipped"] == 5_000
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -472,3 +488,10 @@ def test_hc03_unreadable_scan_output_is_reported_as_not_done_and_not_as_clean(tm
             return r
     a = audit_of(Garbled(tmp_path))
     assert a["secrets"]["inside"] is False and "scan:unreadable_output" in a["incomplete"]
+
+
+def test_hc08_the_file_index_says_how_many_files_a_summary_stands_for():
+    from minilocker.artifacts.index import index_from_events as build_index
+    evs = [{"id": 1, "type": "artifact.skipped", "payload": {"name": "a", "reason": "limit", "bytes": 1}},
+           {"id": 2, "type": "artifact.skipped", "payload": {"name": "(more files)", "reason": "summary", "count": 4_999}}]
+    assert [s["count"] for s in build_index(evs)["skipped"]] == [1, 4_999]

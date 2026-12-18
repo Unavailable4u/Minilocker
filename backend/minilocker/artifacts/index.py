@@ -22,7 +22,8 @@ def index_from_events(events) -> dict:
                 by_name[name] = {"name": name, "kind": p["kind"], "bytes": n, "sha256": sha, "event_id": e["id"]}
         elif t == "artifact.skipped":
             skipped.append({"name": str(p.get("name", ""))[:200], "reason": str(p.get("reason", ""))[:30],
-                            "bytes": p.get("bytes") if isinstance(p.get("bytes"), int) else None})
+                            "bytes": p.get("bytes") if isinstance(p.get("bytes"), int) else None,
+                            "count": p["count"] if isinstance(p.get("count"), int) and p["count"] > 0 else 1})
         elif t in ("artifact.failed", "artifact.export_failed"):
             failed.append({"reason": str(p.get("reason") or p.get("error") or "")[:60],
                            "name": str(p.get("name", ""))[:200]})

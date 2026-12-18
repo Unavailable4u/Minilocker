@@ -18,6 +18,7 @@ MAX_FILES = 60
 MAX_FILE_BYTES = 5_000_000
 MAX_TOTAL_BYTES = 25_000_000
 MAX_HEADER = 4096
+MAX_SKIPS_LISTED = 50        # skipped files that get a name in the ledger; the rest are counted in one summary event (HC-08)
 # Directories that are noise rather than output (pip --target pkgs, caches, VCS metadata).
 SKIP_DIRS = ("pkgs", "node_modules", ".git", "__pycache__", ".cache", ".venv", "venv",
              "site-packages", ".pytest_cache", ".npm")
@@ -66,7 +67,8 @@ _BAD_CHARS = re.compile(r"[^\w.+@,=()\[\] -]")
 @dataclass
 class Exported:
     files: list = field(default_factory=list)      # [(clean_name, bytes)]
-    skipped: list = field(default_factory=list)    # [{"name", "reason", "bytes"}]
+    skipped: list = field(default_factory=list)    # [{"name", "reason", "bytes"}], at most MAX_SKIPS_LISTED of them
+    skipped_more: int = 0                          # how many more were skipped than are listed
     problems: list = field(default_factory=list)
 
 
@@ -100,6 +102,15 @@ def _unique(name, taken):
     return name + "-x"
 
 
+def _skip(ex: "Exported", rec: dict) -> None:
+    """Record a skipped file. Only the first few are kept by name: a sandbox can name a million of them in the output
+    cap, and each name would otherwise become a ledger event."""
+    if len(ex.skipped) < MAX_SKIPS_LISTED:
+        ex.skipped.append(rec)
+    else:
+        ex.skipped_more += 1
+
+
 def parse_export(raw: bytes, max_files=MAX_FILES, max_file=MAX_FILE_BYTES,
                  max_total=MAX_TOTAL_BYTES) -> Exported:
     ex, pos, total, taken = Exported(), 0, 0, set()
@@ -119,8 +130,8 @@ def parse_export(raw: bytes, max_files=MAX_FILES, max_file=MAX_FILE_BYTES,
         if "skip" in h:
             name = clean_name(h.get("skip")) or "(unnamed)"
             n = h.get("n")
-            ex.skipped.append({"name": name, "reason": str(h.get("reason", "limit"))[:20],
-                               "bytes": n if isinstance(n, int) and n >= 0 else None})
+            _skip(ex, {"name": name, "reason": str(h.get("reason", "limit"))[:20],
+                       "bytes": n if isinstance(n, int) and n >= 0 else None})
             continue
         name, n = clean_name(h.get("p")), h.get("n")
         if name is None or not isinstance(n, int) or isinstance(n, bool) or n < 0:
@@ -132,7 +143,7 @@ def parse_export(raw: bytes, max_files=MAX_FILES, max_file=MAX_FILE_BYTES,
         data = raw[pos:pos + n]
         pos += n
         if len(ex.files) >= max_files or total + n > max_total:
-            ex.skipped.append({"name": name, "reason": "limit", "bytes": n})
+            _skip(ex, {"name": name, "reason": "limit", "bytes": n})
             continue
         name = _unique(name, taken)
         taken.add(name)
@@ -174,6 +185,10 @@ def export_workspace(sb, store, task_id, log, timeout_s=20) -> dict:
             log("artifact", "artifact.skipped", {"name": _clip(s["name"]), "reason": s["reason"],
                                                  "bytes": s["bytes"]})
             skipped += 1
+        if ex.skipped_more:
+            log("artifact", "artifact.skipped", {"name": "(more files)", "reason": "summary", "bytes": None,
+                                                 "count": ex.skipped_more})
+            skipped += ex.skipped_more
         if ex.problems:
             log("artifact", "artifact.export_failed", {"reason": "partial", "detail": _clip("; ".join(ex.problems), 300)})
     except Exception as e:
