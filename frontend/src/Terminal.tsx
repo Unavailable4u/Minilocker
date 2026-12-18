@@ -8,8 +8,9 @@ import { Mark } from "./ui";
 
 const R = "\x1b[31m", G = "\x1b[32m", Y = "\x1b[33m", D = "\x1b[2m", X = "\x1b[0m";
 // Sandbox output is untrusted: strip control bytes so it can't inject escape
-// sequences that fake our [policy]/[egress] lines. \n and \t survive.
-const clean = (s: string) => s.replace(/[\x00-\x08\x0b-\x1f\x7f]/g, "");
+// sequences that fake our [policy]/[egress] lines. \n and \t survive. The C1 range (U+0080 to U+009F) goes too:
+// xterm.js treats 0x9b as a control sequence introducer and 0x9d as an operating system command, the same as ESC [ and ESC ].
+const clean = (s: string) => s.replace(/[\x00-\x08\x0b-\x1f\x7f-\x9f]/g, "");
 
 const FALLBACK_FONT = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
 const CM_FONT = `"CMU Typewriter Text", ${FALLBACK_FONT}`;

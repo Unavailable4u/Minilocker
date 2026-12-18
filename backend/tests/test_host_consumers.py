@@ -443,8 +443,7 @@ def _frontend(name):
     return (ROOT / "frontend" / "src" / name).read_text()
 
 
-@pytest.mark.xfail(strict=True, reason="HC-10: clean() removes C0 controls but not C1 (U+0080 to U+009F), which xterm.js obeys")
-def test_hc10_the_terminal_view_strips_c1_control_characters():
+def test_hc10_the_terminal_view_strips_c1_control_characters():                                    # fixed by PC-27
     line = next(ln for ln in _frontend("Terminal.tsx").splitlines() if ln.startswith("const clean"))
     assert re.search(r"\\x80|\\x9[0-9a-f]|\\u0080|\\u009", line, re.I), line
 

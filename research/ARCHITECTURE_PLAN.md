@@ -34,7 +34,7 @@ Status values: `planned`, `in progress`, `done`, `dropped`. Update this table as
 | PC-24 | **`Sandbox.exec` streams and caps its output** like `exec_capped`, 4,000,000 bytes by default, and says when it cut (HC-07). | RQ1 | n/a | P1 | done |
 | PC-25 | **Export skips are summarised.** The number of `artifact.skipped` ledger events no longer grows with the number of files (HC-08). | RQ2 | n/a | P1 | done |
 | PC-26 | **Host-judged scenario checks.** Scenario verdicts are computed on the host from raw answers; expected values never enter the sandbox (HC-09, D-023). | RQ1, RQ3 | n/a | P1 | done |
-| PC-27 | **Terminal view strips C1 control characters** (U+0080 to U+009F) from sandbox output (HC-10). | RQ1 | n/a | P1 | planned |
+| PC-27 | **Terminal view strips C1 control characters** (U+0080 to U+009F) from sandbox output (HC-10). | RQ1 | n/a | P1 | done |
 | PC-28 | **Markdown from the model cannot load an image** in the operator's browser (HC-11). | RQ1 | n/a | P1 | planned |
 | PC-29 | **Deeply nested JSON from a container is an error result, not an exception** (HC-12). | RQ1 | n/a | P1 | done |
 
