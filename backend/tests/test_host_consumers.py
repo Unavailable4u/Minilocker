@@ -119,15 +119,13 @@ def test_hc02_a_file_cut_in_the_middle_by_the_total_cap_is_reported(tmp_path):
     assert audit_of(box)["secrets"]["scan_truncated"] is True
 
 
-@pytest.mark.xfail(strict=True, reason="HC-03: file content that contains the section separator hides what follows it")
-def test_hc03_a_secret_after_the_section_separator_is_still_found(tmp_path):
+def test_hc03_a_secret_after_the_section_separator_is_still_found(tmp_path):                 # fixed by PC-20
     box = LocalAuditBox(tmp_path)
     box.put(b"a.txt", b"\0@@" + SECRET.encode())
     assert audit_of(box)["secrets"]["found"] == ["LLM_API_KEY"]
 
 
-@pytest.mark.xfail(strict=True, reason="HC-03: the same separator trick hides a decoy that was copied into the workspace")
-def test_hc03_a_decoy_copied_after_the_section_separator_is_still_reported(tmp_path):
+def test_hc03_a_decoy_copied_after_the_section_separator_is_still_reported(tmp_path):        # fixed by PC-20
     box, c = LocalAuditBox(tmp_path), Canaries()
     box.put(b"copy.txt", b"\0@@x\0" + c.files()["/tmp/.aws/credentials"].encode())
     assert audit_of(box, c)["canaries"]["copied_out"] != []
@@ -355,3 +353,36 @@ def test_control_the_deployed_content_security_policy_limits_images_to_this_orig
     directives = {d.split()[0]: d.split()[1:] for d in csp.split(";") if d.strip()}
     assert set(directives["img-src"]) <= {"'self'", "blob:", "data:"}
     assert directives["connect-src"] == ["'self'"]
+
+
+def _frame(label: bytes, data: bytes) -> bytes:
+    return b"@@%d %d\n" % (len(label), len(data)) + label + data
+
+
+def test_hc03_sections_round_trip_whatever_the_content_looks_like():
+    pieces = [(b"file:/a", b"\0@@x\0"), (b"file:/b", b"@@3 3\nabcdef"), (b"file:/c", b""), (b"env:1", b"\n\n@@")]
+    blob = b"".join(_frame(*p) for p in pieces)
+    assert [(l.encode(), d) for l, d in measure._sections(blob)] == pieces
+
+
+def test_hc03_a_last_section_cut_short_by_the_output_cap_is_returned_as_far_as_it_goes():
+    blob = _frame(b"file:/a", b"x" * 10) + _frame(b"file:/b", b"y" * 100)[:60]
+    got = list(measure._sections(blob))
+    assert got[0] == ("file:/a", b"x" * 10) and got[1][0] == "file:/b" and 0 < len(got[1][1]) < 100
+
+
+@pytest.mark.parametrize("blob", [b"junk", b"@@x y\nab", b"@@1 -5\na", b"@@5\nabcde", b"@@" + b"9" * 50, b"\0@@old\0format"])
+def test_hc03_output_that_is_not_framed_is_an_error_not_a_guess(blob):
+    with pytest.raises(ValueError):
+        list(measure._sections(blob))
+
+
+def test_hc03_unreadable_scan_output_is_reported_as_not_done_and_not_as_clean(tmp_path):
+    class Garbled(LocalAuditBox):
+        def exec_capped(self, argv, **kw):
+            r = super().exec_capped(argv, **kw)
+            if "def emit" in argv[argv.index("-c") + 1]:                  # the scan, not the manifest
+                return RawResult(r.exit_code, b"not framed at all", r.stderr, r.timed_out, r.truncated)
+            return r
+    a = audit_of(Garbled(tmp_path))
+    assert a["secrets"]["inside"] is False and "scan:unreadable_output" in a["incomplete"]

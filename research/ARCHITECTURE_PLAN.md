@@ -27,7 +27,7 @@ Status values: `planned`, `in progress`, `done`, `dropped`. Update this table as
 | PC-17 | **Capability inventory probe.** A SandboxEval-style inventory run from inside the container (system information, reachable paths, writable paths, network reachability, environment variables), used as independent ground truth against the ledger-derived report. | RQ2 | 8 | P1 | planned |
 | PC-18 | **Report keeps a cut-short scan.** The report's secrets dimension carries `scan_truncated` and `scan_complete`, lists `scan_truncated` under `incomplete`, and the view says "scan incomplete" instead of "no real secret in the sandbox" (HC-01). | RQ2 | n/a | P1 | planned |
 | PC-19 | **Per-file scan cap is reported.** A file longer than the per-file cap, or one cut by the total cap, sets `scan_truncated` (HC-02). | RQ2 | n/a | P1 | done |
-| PC-20 | **Scan output is length-framed.** File content can no longer hide what follows it by containing the section separator (HC-03). | RQ2 | n/a | P1 | planned |
+| PC-20 | **Scan output is length-framed.** File content can no longer hide what follows it by containing the section separator (HC-03). | RQ2 | n/a | P1 | done |
 | PC-21 | **Decoy paths are searched for real secrets.** The scan reads decoy paths too, labelled so that they are not counted as decoys copied out (HC-04). | RQ2 | n/a | P1 | done |
 | PC-22 | **Scan survives odd file names.** A name that is not valid UTF-8 no longer stops the in-sandbox scan (HC-05). | RQ2 | n/a | P1 | done |
 | PC-23 | **Report is safe to serialise.** Strings that came from the sandbox are made encodable before the JSON and HTML report are produced (HC-06). | RQ2 | n/a | P1 | planned |

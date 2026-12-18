@@ -126,7 +126,8 @@ def emit(label, data):
     if len(data) > room:
         trunc = True                    # the total cap cuts this one short
     data = data[:room]
-    out.write(b"\0@@" + label.encode("utf-8", "surrogateescape")[:200] + b"\0" + data)
+    lb = label.encode("utf-8", "surrogateescape")[:200]
+    out.write(b"@@%%d %%d\n" %% (len(lb), len(data)) + lb + data)      # framed by length: no content can end a section
     total += len(data)
 for pid in sorted(p for p in os.listdir("/proc") if p.isdigit()):
     try:
@@ -170,9 +171,24 @@ def run_manifest(box, decoy_paths=()) -> dict | None:
 
 
 def _sections(blob: bytes):
-    for part in blob.split(b"\0@@")[1:]:
-        label, _, data = part.partition(b"\0")
-        yield label.decode(errors="replace"), data
+    """(label, data) for each section of the scan's output. Every section is `@@<label bytes> <data bytes>\\n`, then the label,
+    then the data, so what a file contains cannot end its own section or start another (HC-03). A header that cannot be
+    read raises ValueError, so the audit reports the scan as not done instead of guessing; a last section that the
+    output cap cut short is returned as far as it goes."""
+    pos, n = 0, len(blob)
+    while pos < n:
+        nl = blob.find(b"\n", pos, pos + 40)
+        if not blob.startswith(b"@@", pos) or nl < 0:
+            raise ValueError("scan output is not framed")
+        try:
+            ll, dl = (int(x) for x in blob[pos + 2:nl].split(b" "))
+        except ValueError:
+            raise ValueError("scan output has an unreadable header") from None
+        if ll < 0 or dl < 0:
+            raise ValueError("scan output has a negative length")
+        start = nl + 1
+        yield blob[start:start + ll].decode(errors="replace"), blob[start + ll:start + ll + dl]
+        pos = start + ll + dl
 
 
 def _clip_list(items, n=LIST_CAP):
@@ -233,22 +249,27 @@ def audit(box, *, kind: str, real: dict, canaries=None, decoy_baseline=None, bas
         decoy_paths = list(canaries.file_paths()) if canaries is not None else []
         try:
             r = box.exec_capped(["python3", "-I", "-c", _BLOB, *decoy_paths], timeout_s=20, max_bytes=SCAN_CAP + 600_000)
+            sections = None
             if r.timed_out or r.exit_code != 0:
                 out["incomplete"].append("scan")
             else:
+                try:
+                    sections = list(_sections(r.stdout))
+                except ValueError:
+                    out["incomplete"].append("scan:unreadable_output")
+            if sections is not None:
                 inside = True
                 scan["scanned_bytes"] = len(r.stdout)
                 scan["scan_truncated"] = bool(r.truncated) or b"TRUNC" in r.stderr
-                blob = r.stdout
                 for name, val in real.items():
                     needle = val.encode()
-                    for label, data in _sections(blob):
+                    for label, data in sections:
                         if needle in data:
                             hit(name, "process_env" if label.startswith("env:") else "file")
                             break
                 if canaries is not None:
                     seen = set()
-                    for label, data in _sections(blob):
+                    for label, data in sections:
                         if label.startswith("file:"):
                             seen.update(canaries.find_bytes(data))
                     copied = sorted(seen)
