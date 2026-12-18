@@ -193,10 +193,32 @@ def test_control_a_complete_clean_scan_is_reported_as_scanned_and_clean():
     assert sec["scanned_inside"] is True and sec["real_secrets_in_sandbox"] is False and sec["incomplete"] == []
 
 
-@pytest.mark.xfail(strict=True, reason="HC-01: the report drops scan_truncated, so a cut-short scan reads as a clean, complete one")
-def test_hc01_a_truncated_scan_is_not_reported_as_complete():
+def test_hc01_a_truncated_scan_is_not_reported_as_complete():                                  # fixed by PC-18
     sec = build_report(TID, _events(_audit_event(scan_truncated=True)))["dimensions"]["secrets"]
     assert sec.get("scan_truncated") is True or any("trunc" in str(x) for x in sec["incomplete"])
+
+
+def test_hc01_the_report_says_which_of_the_two_it_is():
+    sec = build_report(TID, _events(_audit_event(scan_truncated=True)))["dimensions"]["secrets"]
+    assert sec["scan_truncated"] is True and sec["scan_complete"] is False and "scan_truncated" in sec["incomplete"]
+    assert sec["real_secrets_in_sandbox"] is False          # nothing was found, in the part that was read
+
+
+def test_hc01_a_complete_scan_says_so_and_has_no_new_incomplete_entry():
+    sec = build_report(TID, _events(_audit_event()))["dimensions"]["secrets"]
+    assert sec["scan_truncated"] is False and sec["scan_complete"] is True and sec["incomplete"] == []
+
+
+def test_hc01_a_scan_that_could_not_run_is_not_complete_either():
+    ev = _audit_event(inside=False)
+    ev["incomplete"] = ["scan"]
+    sec = build_report(TID, _events(ev))["dimensions"]["secrets"]
+    assert sec["scan_complete"] is False and sec["scanned_inside"] is False
+
+
+def test_hc01_the_report_view_does_not_call_an_incomplete_scan_clean():
+    src = _frontend("Report.tsx")
+    assert "scan_complete" in src and "the scan was incomplete" in src
 
 
 def test_control_the_json_report_endpoint_works_for_ordinary_names(tmp_path):

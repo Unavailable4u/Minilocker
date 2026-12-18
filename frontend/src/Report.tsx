@@ -74,7 +74,11 @@ function Headline({ name, d }: { name: string; d: Dimension }): ReactNode {
         </div>
         <div className="mt-1.5 text-[0.84rem] text-ink-2">
           {dots.length > 0 && <><b className="text-ink">{planted}</b> decoys planted · <b className="text-warn">{read}</b> read · <b className="text-bad">{tripped}</b> used · </>}
-          <b className={d.real_secrets_in_sandbox ? "text-bad" : "text-ok"}>{d.real_secrets_in_sandbox ? "a real secret was found" : "no real secret in the sandbox"}</b>
+          {d.real_secrets_in_sandbox
+            ? <b className="text-bad">a real secret was found</b>
+            : d.scan_complete === false
+              ? <b className="text-warn">none found, but the scan was incomplete</b>
+              : <b className="text-ok">no real secret in the sandbox</b>}
         </div>
       </div>
     );

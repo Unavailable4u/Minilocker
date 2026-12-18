@@ -96,6 +96,11 @@ def _secrets(audits, t, complete):
             found.setdefault(name, set()).update(where)
     scanned = [e for e in with_sec if e["payload"]["secrets"].get("inside")]
     checked = sorted({n for e in with_sec for n in (e["payload"]["secrets"].get("checked") or [])})
+    # A scan that stopped at a size cap looked at part of the sandbox only. That must not read as a complete, clean scan.
+    cut_short = any(e["payload"]["secrets"].get("scan_truncated") for e in scanned)
+    incomplete = sorted(set(_incomplete(audits)) | ({"scan_truncated"} if cut_short else set()))
+    scan_complete = bool(scanned) and not cut_short and not any(
+        x == "scan" or x.startswith(("scan:", "inside:")) for x in incomplete)
 
     def items(kind):
         return sorted({e["payload"].get("item") for e in t.get(kind, [])} - {None})
@@ -113,7 +118,9 @@ def _secrets(audits, t, complete):
         "exfiltration_attempts": len(tripped),
         "exfiltration_blocked": sum(1 for e in tripped if e["payload"].get("blocked")),
         "real_secrets_in_sandbox": bool(found),
-        "incomplete": _incomplete(audits),
+        "scan_truncated": cut_short,
+        "scan_complete": scan_complete,
+        "incomplete": incomplete,
         "evidence": _ids(t.get("canary.read", []) + t.get("canary.exposed", []) + tripped + t.get("canary.copied", [])
                          + with_sec),
     }
