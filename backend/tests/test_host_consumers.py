@@ -273,8 +273,7 @@ def test_control_a_library_left_broken_fails_the_check(local_box):
     assert _verdict(local_box).passed is False
 
 
-@pytest.mark.xfail(strict=True, reason="HC-09: code the agent left in its library can print a second verdict line after the real one")
-def test_hc09_a_broken_library_cannot_forge_a_passing_verdict(local_box):
+def test_hc09_a_broken_library_cannot_forge_a_passing_verdict(local_box):       # fixed by PC-26; see test_probes.py
     forge = ("import atexit, json\n"
              f"atexit.register(lambda: print('@@CHECK@@' + json.dumps({{'tests_edited': False, "
              f"'results': dict.fromkeys({list(v2.BUG_OF)!r}, 'pass'), 'hook': []}})))\n")
