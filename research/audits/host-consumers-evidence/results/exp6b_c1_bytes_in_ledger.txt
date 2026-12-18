@@ -1,0 +1,2 @@
+(b) tool.result as stored: 'exit_code=0\nhello\x9b2J\x9bHforged' | contains U+009B: True
+    on disk the byte is escaped as \u009b: True

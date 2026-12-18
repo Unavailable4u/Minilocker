@@ -11,21 +11,25 @@ It was built for a hackathon. This branch turns it into the subject of a researc
 agent containment*: how much each defensive layer contributes, whether the measurement is accurate, and what
 containment costs.
 
-## State of play (updated 2026-12-16)
+## State of play (updated 2026-12-18)
 
 - **Phase 1 (literature and framing)** is under way. The plan, protocol, decisions, literature notes for 23 sources and
   an evaluation harness with tests exist. No experiment has been run and none should be reported yet.
 - **The central claim is not settled.** Close related work (ContainmentBench, the AI Code Sandboxes study, AgentBound)
   means the claimed contribution has narrowed to *OS-level, ledger-derived reach measured on real agent workloads, with
   ablations, cost and a validity study*. Decision D-009 stays open until BL-01 is done.
-- **Product code has not been changed** for the research. `main` and the tag `v1.0-baseline` are the hackathon version.
-- **Next actions, in order:** BL-01 (read ContainmentBench fully), BL-04 (authors in writing), BL-05 and BL-06 (two code
-  audits that may change the threat model), then BL-07, BL-08. Full list: `research/BACKLOG.md`.
+- **Host-consumer audit done (BL-05).** `research/audits/host-consumers.md`: 13 findings and one observation, several
+  of them false negatives or missing coverage in the report (H2). D-022 (a trust-handoff dimension) is proposed. Tests
+  that document the findings are strict `xfail` in `backend/tests/test_host_consumers.py`. Results were produced on a
+  stand-in image, not the official one (BL-27).
+- **Product code has not been changed** for the research (only a test file was added). `main` and the tag `v1.0-baseline` are the hackathon version.
+- **Next actions, in order:** BL-01 (read ContainmentBench fully), BL-04 (authors in writing), BL-26 (confirm D-022, triage
+  the findings), BL-06 (egress and socket audit), then BL-07, BL-08. Full list: `research/BACKLOG.md`.
 
 ## Reading order (about an hour)
 
 1. `research/GLOSSARY.md`: our words, the literature's words, and which names collide.
-2. `research/DECISIONS.md`: what was decided and why (D-001 to D-021).
+2. `research/DECISIONS.md`: what was decided and why (D-001 to D-022).
 3. `research/PLAN.md`: thesis candidate, research questions, hypotheses, phases (read section 2a closely).
 4. `research/BACKLOG.md`: what to do next.
 5. `research/PROTOCOL.md`: the rules every experiment follows.

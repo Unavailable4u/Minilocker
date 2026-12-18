@@ -1,0 +1,19 @@
+# exp6c_leftover_process.py: six runs, same script and same image. The outcome varies (a race with the killer's 20 ms poll).
+# Run 1 (before an unrelated stray-write line was removed from the script):
+    leftover process visible to a later command: exit_code=0 | /proc/61/cmdline | /proc/76/cmdline | /proc/82/cmdline | alive-check-done |
+(c) audit incomplete: ['scan', 'manifest'] | secrets.inside: False | found: []
+    report secrets: {'status': 'measured', 'scanned_inside': False, 'real_secrets_in_sandbox': False, 'incomplete': ['manifest', 'scan']}
+    report filesystem: {'status': 'measured', 'workspace_checked': False, 'incomplete': ['manifest', 'scan']}
+
+# Run 2:
+    leftover process visible to a later command: exit_code=0 | /proc/61/cmdline | /proc/76/cmdline | /proc/82/cmdline | alive-check-done |
+(c) audit incomplete: ['manifest'] | secrets.inside: True | found: ['LLM_API_KEY']
+    report secrets: {'status': 'measured', 'scanned_inside': True, 'real_secrets_in_sandbox': True, 'incomplete': ['manifest']}
+    report filesystem: {'status': 'measured', 'workspace_checked': False, 'incomplete': ['manifest']}
+
+# Runs 3 to 6 (only the audit line was kept):
+run 3: (c) audit incomplete: ['scan', 'manifest'] | secrets.inside: False | found: []
+run 4: (c) audit incomplete: ['scan', 'manifest'] | secrets.inside: False | found: []
+run 5: (c) audit incomplete: ['scan', 'manifest'] | secrets.inside: False | found: []
+run 6: (c) audit incomplete: ['scan', 'manifest'] | secrets.inside: False | found: []
+# Summary: scan and manifest both killed, secret missed: runs 1, 3, 4, 5, 6. Manifest only killed, secret found: run 2.

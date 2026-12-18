@@ -129,7 +129,7 @@ Status: `accepted`, `proposed`, `superseded by D-nnn`.
 
 ## D-017: Add a "trust handoff" dimension (candidate)
 - **Date:** 2026-12-15
-- **Status:** proposed (decide after the host-consumer audit, planned change PC-16)
+- **Status:** superseded by D-022
 - **Decision:** Inventory every host-side component that reads, parses, executes, uploads or restores data written by
   the sandbox. If any exists, add a reach dimension for it and add held-out attacks that write data such a consumer
   would act on. If none exists, say so in the threat model.
@@ -166,3 +166,17 @@ Status: `accepted`, `proposed`, `superseded by D-nnn`.
   attack types), backlog tasks are `BL-nn`, decisions `D-nnn`, experiments `E-nnn`. Every work session updates
   `BACKLOG.md` and `LOG.md`; `START_HERE.md` is kept current.
 - **Why:** so that work can continue from the repository alone.
+
+## D-022: Add a trust-handoff dimension to the study
+- **Date:** 2026-12-18
+- **Status:** proposed (confirm together with BL-04)
+- **Decision:** The host-consumer audit (`audits/host-consumers.md`, BL-05) found host-side consumers of
+  sandbox-written data that act on it in ways the current report does not describe (the audit scan and report builder,
+  the control plane's buffers and ledger, the scenario success check, the operator's terminal and browser). Under
+  D-017's rule, a trust-handoff dimension is added to the threat model and to the plan. Its form (a report field, a
+  group of attacks, or both) is decided in BL-13 and BL-15, not here. Held-out attacks for it are written separately
+  from the inputs used in the audit, which are development material. Fixes are separate planned changes, test first;
+  the `xfail` tests in `backend/tests/test_host_consumers.py` are the specification until then.
+- **Why:** the audit's findings HC-01 to HC-13. The ones that bear on RQ2 and H2 are false negatives in the secrets and
+  filesystem dimensions found by reading, before any ground-truth test exists.
+- **Supersedes:** D-017.

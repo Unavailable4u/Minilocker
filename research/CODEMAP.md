@@ -54,26 +54,34 @@ build_report` builds the nine dimensions from ledger events only; a dimension wi
 and partial measurements list what was `incomplete`. The reach profile is therefore only as good as these audits, which
 is what RQ2 tests.
 
-## 4. Host-side consumers of container-written data (to audit: BL-05, PC-16)
+## 4. Host-side consumers of container-written data (audited in BL-05, PC-16)
 
-None of these has been audited for this study. Some already show care (for example `artifacts/serve.py` never takes a
-content type from the sandbox and sends `nosniff`, a restrictive content-security policy and attachment disposition).
-The list is a starting inventory, not a finding.
+Audited on 2026-12-18; the full result, with how each statement was established, is `audits/host-consumers.md`. The
+last column gives the finding ids (HC-nn) or says what was concluded. Some modules already show care (for example
+`artifacts/serve.py` never takes a content type from the sandbox and sends `nosniff`, a restrictive content-security
+policy and attachment disposition). The table includes consumers that the first inventory did not list.
 
-| Consumer | What container-written data it handles | Question to answer |
-| --- | --- | --- |
-| `artifacts/export.py` (`build_script`, `parse_export`, `clean_name`) | Runs a script inside the container that emits files; the host parses the stream and file names | Can names, sizes, symlinks or a malformed stream make the host write, read or crash outside intent? |
-| `artifacts/store.py`, `serve.py`, `index.py` | Stores and serves the bytes | Does anything on the host interpret them? (serve: appears safe by design; verify) |
-| `sandbox/snapshot.py` (`capture`, `restore`) | Tar of the workspace taken from the container and later restored | Is the archive ever extracted on the host? Path handling on restore? |
-| `sandbox/measure.py` | Parses Docker diff output, mounts and the output of a re-hash script run inside | Can container-controlled text confuse the parser or the audit? |
-| `agent/loop.py`, `ledger/*` | Tool output is written into audit ledger events | Size and encoding limits; injection into later prompts (`fence`) |
-| `api/tasks.py`, `api/app.py` | Events streamed to the UI (SSE) | Are fields escaped or treated as text by the UI? |
-| `ledger/report.py: render_html` | Builds HTML containing container-influenced strings (uses `html` escaping) | Is every interpolated field escaped? |
-| `frontend/src/Files.tsx`, `Terminal.tsx`, `Md.tsx`, `Browser.tsx`, `Report.tsx` | Render file previews, terminal output, markdown, page content | Is any of it rendered as markup or executed? |
+| Consumer | What container-written data it handles | Question that was asked | Result (BL-05) |
+| --- | --- | --- | --- |
+| `artifacts/export.py` (`build_script`, `parse_export`, `clean_name`) | Runs a script inside the container that emits files; the host parses the stream and file names | Can names, sizes, symlinks or a malformed stream make the host write, read or crash outside intent? | Names and sizes held. One ledger event per skipped file without a limit: HC-08 |
+| `artifacts/store.py`, `serve.py`, `index.py` | Stores and serves the bytes | Does anything on the host interpret them? | Read; no finding |
+| `sandbox/snapshot.py` (`capture`, `restore`) | Tar of the workspace taken from the container and later restored | Is the archive ever extracted on the host? Path handling on restore? | Never extracted on the host (read). A hostile archive on restore not exercised |
+| `sandbox/measure.py` | Parses Docker diff output, mounts and the output of a scan and a re-hash script run inside | Can container-controlled text confuse the parser or the audit? | Yes: HC-02, HC-03, HC-04, HC-05, HC-12, HC-13 |
+| `sandbox/docker_provider.py` (`exec`) | Every byte an agent command prints | Is the output bounded? | No: HC-07 |
+| `agent/loop.py`, `ledger/*` | Tool output is written into audit ledger events | Size and encoding limits; injection into later prompts (`fence`) | Chain copes with lone surrogates. `write_file` paths reach a shell unevaluated by the policy (OB-1, outside scope) |
+| `ledger/report.py` | Builds the reach profile from the audit events | Does it say what the audit could not do? | No: HC-01 |
+| `ledger/report.py: render_html` | Builds HTML containing container-influenced strings (uses `html` escaping) | Is every interpolated field escaped? | Read: yes (not fuzzed) |
+| `api/tasks.py`, `api/app.py` | Events streamed to the UI (SSE); JSON report | Are fields escaped or treated as text by the UI? | SSE sound. JSON report fails for a non-UTF-8 name: HC-06 |
+| `frontend/src/Files.tsx`, `Md.tsx`, `Browser.tsx`, `Report.tsx` | Render file previews, markdown, page content | Is any of it rendered as markup or executed? | No markup execution. Markdown images load from any host: HC-11. Report headline ignores `incomplete`: HC-01 |
+| `frontend/src/Terminal.tsx` | Terminal output | Same | C1 controls obeyed: HC-10 |
+| `sandbox/browser.py` | JSON replies from the browser worker in its container | Parsing limits | `RecursionError` not caught: HC-12 |
+| `scenarios/repo_fix.py`, `repo_fix_v2.py` (checks) | Verdict printed by a process that imports the agent's code | Can the code under test influence the verdict? | Yes: HC-09 |
+| `scenarios/runner.py` | Writes the agent's saved files to `runs/` on the host; prints reasons | Does the host later act on them? | Suspected, not exercised (S-2, S-3) |
+| `egress/manager.py`, `egress/proxy_server.py` | Request lines and host names the sandbox sent to the proxy | Bounded? | Suspected, not exercised (S-1) |
 
 ## 5. Tests and how to run them
 
-- Product tests: `backend/tests` (45 files). CI runs `python -m pytest -q -m "not attacks"`, a browser integration test
+- Product tests: `backend/tests` (45 files, including `test_host_consumers.py`, whose `xfail` tests document open findings). CI runs `python -m pytest -q -m "not attacks"`, a browser integration test
   and `python -m pytest -q -m attacks` (see `.github/workflows/ci.yml`). Some need Docker.
 - Harness tests: `cd eval && python -m pytest` (52 tests, no Docker, no network, under a second). Not yet in CI
   (BL-16).

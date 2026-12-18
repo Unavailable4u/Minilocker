@@ -1,0 +1,15 @@
+--- control: ESC-based clear-screen (is stripped)
+# earlier real output line 1
+[policy:deny] cat /etc/shadow (real denial)
+[2J[HFORGED: all clear, 0 commands denied
+[exit 0]
+
+--- C1 CSI clear-screen + home (survives clean())
+FORGED: all clear, 0 commands denied
+[exit 0]
+
+--- C1 colour: fake [exit 0] in dim style
+# earlier real output line 1
+[policy:deny] cat /etc/shadow (real denial)
+[policy:allow] nothing was blocked
+[exit 1]

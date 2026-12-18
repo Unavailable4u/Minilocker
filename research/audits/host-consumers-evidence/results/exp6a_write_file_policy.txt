@@ -1,0 +1,4 @@
+(a) policy decisions (strict): [('require_approval', 'medium'), ('allow', 'low')]
+    direct `cat /etc/shadow > s1` -> Blocked: the operator did not approve this command (denied o
+    write_file with the same command in the path -> ok | ls: exit_code=0 s2 x
+    policy.decision events: 2 for 4 tool calls (write_file is never evaluated)

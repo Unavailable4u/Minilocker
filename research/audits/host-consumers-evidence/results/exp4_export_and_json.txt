@@ -1,0 +1,7 @@
+create files exit 0
+honest export of 30,000 empty files: {'stored': 60, 'skipped': 29940}  ledger events written: {'artifact.stored': 60, 'artifact.skipped': 29940}  (0.6s)
+forged stream of 25.2 MB -> 1,326,315 skipped records (would be 1,326,315 ledger events), parse 6.91s
+nested header depth 1000: handled
+nested header depth 2000: handled
+nested header depth 4000: handled
+json.loads on 100k '[' (browser reply path): RecursionError is ValueError? False

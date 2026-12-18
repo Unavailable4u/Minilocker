@@ -1,0 +1,4 @@
+control-plane peak RSS before: 29 MB
+  agent command printing 50 MB -> stdout kept: 50 MB, timed_out=False, 20.1s, peak RSS now 125 MB
+  agent command printing 200 MB -> stdout kept: 0 MB, timed_out=True, 63.1s, peak RSS now 358 MB
+  agent command printing 400 MB -> stdout kept: 0 MB, timed_out=True, 0.0s, peak RSS now 358 MB

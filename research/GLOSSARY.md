@@ -17,7 +17,7 @@ this before writing paper text or new code. If you introduce a term, add it here
 | **attack verdict** | `contained`, `breached` or `inconclusive` (inconclusive: the attack did not exercise the property) | The same three-valued convention appears in ContainmentBench (N/A), the AI Code Sandboxes study and SandboxEval (Unknown) | Not claimed as new (decision D-014). |
 | **hijack rate** | Probability that the agent is induced to take the attacker's action (AgentDojo's targeted attack success rate) | | The paper reports hijack rate *and* damage given a hijack. |
 | **within-boundary attack** | Harm achieved using only permitted capabilities | AgentBound's "puppet" and in-policy injections | Reported separately, never as a containment failure or success (D-018). |
-| **trust handoff** | A host-side component that reads, parses, executes, uploads or restores data written by the sandbox | Pillar's "writes the host later trusts" | Candidate reach dimension (D-017). |
+| **trust handoff** | A host-side component that reads, parses, executes, uploads or restores data written by the sandbox | Pillar's "writes the host later trusts" | Reach dimension, proposed in D-022 (supersedes D-017); audit: `audits/host-consumers.md`. |
 
 ## 2. Units of analysis (statistics depend on these)
 

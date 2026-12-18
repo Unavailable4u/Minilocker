@@ -17,3 +17,18 @@ factual. Decisions go in `DECISIONS.md`, tasks in `BACKLOG.md`.
 - Renamed planned-change IDs from `A<n>` to `PC-<n>` to avoid clashing with the container survey's attack types, and
   added the glossary, code map, backlog and this log (D-019 to D-021).
 - Next: BL-01 (read ContainmentBench in full), BL-05 and BL-06 (audits), BL-04 (authors).
+
+## 2026-12-18 (SMSIS)
+- BL-05: audited the host-side consumers of sandbox-written data. Wrote `audits/host-consumers.md` (13 findings, 1
+  observation outside scope, suspicions not exercised, limits) and the evidence in `audits/host-consumers-evidence/`.
+  Results come from a real Docker daemon but a stand-in image (not the official `python:3.12-slim`), so exact numbers
+  need re-checking (BL-27).
+- Added `backend/tests/test_host_consumers.py`: 14 strict `xfail` tests covering HC-01 to HC-12 (HC-13 and OB-1 need a
+  container, so they exist only as evidence scripts) and 9 controls. No product code was changed (D-020). Checked in a throwaway copy that 13 of the 14 `xfail`
+  tests pass under a plausible fix; HC-09 needs a redesign.
+- Corrected a first negative result for HC-13 (the stand-in image had no `setsid`, so the test process never started).
+  Then found the corrected experiment is a race: in 6 runs the scan was killed in 5 and survived in 1.
+- D-022 proposed (supersedes D-017). PC-16 set to in progress. Extended `CODEMAP.md` section 4. New tasks BL-26, BL-27.
+- Not done: the product tests that take longest (`test_agent_loop.py`, `test_policy_loop.py`, most of
+  `test_watch_loop.py`) did not finish in this environment.
+- Next: BL-26, BL-06, BL-04.

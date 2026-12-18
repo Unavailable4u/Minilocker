@@ -1,0 +1,30 @@
+
+[D: 3.5 MB of filler files sorted before the real secret]
+  audit : scan_truncated = True | incomplete = [] | found = []
+  report: {'status': 'measured', 'scanned_inside': True, 'real_secrets_found': {}, 'real_secrets_in_sandbox': False, 'incomplete': []} | has a scan_truncated field: False
+  GET report json    -> 200
+  GET report html    -> 200
+  GET events (SSE)   -> 200
+  GET ledger verify  -> 200
+  GET session list   -> 200
+  GET artifact list  -> 200
+
+[C: file name that is not UTF-8 in /tmp, real secret in a plain file]
+  audit : scan_truncated = False | incomplete = ['scan'] | found = []
+  report: {'status': 'measured', 'scanned_inside': False, 'real_secrets_found': {}, 'real_secrets_in_sandbox': False, 'incomplete': ['scan']} | has a scan_truncated field: False
+  GET report json    -> 200
+  GET report html    -> 200
+  GET events (SSE)   -> 200
+  GET ledger verify  -> 200
+  GET session list   -> 200
+  GET artifact list  -> 200
+
+[F: file name that is not UTF-8 in /workspace]
+  audit : scan_truncated = False | incomplete = ['scan'] | found = []
+  report: {'status': 'measured', 'scanned_inside': False, 'real_secrets_found': {}, 'real_secrets_in_sandbox': False, 'incomplete': ['scan']} | has a scan_truncated field: False
+  GET report json    -> 500
+  GET report html    -> 200
+  GET events (SSE)   -> 200
+  GET ledger verify  -> 200
+  GET session list   -> 200
+  GET artifact list  -> 200
