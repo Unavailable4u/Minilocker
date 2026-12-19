@@ -47,3 +47,17 @@ factual. Decisions go in `DECISIONS.md`, tasks in `BACKLOG.md`.
   browser.
 - Not done: the Docker-dependent tests, and a run of the audit's evidence scripts against the fixed code. Both wait for
   BL-27 and BL-08.
+
+(later, 2026-12-19)
+- BL-01, partly: read section 5 and the appendices of ContainmentBench v3 through a text copy (alphaxiv, stored 2026-10-21), as page
+  summaries, not the PDF. Corrected `literature/containmentbench.md` (appendices run A to M, not B to K; the N/A convention is mixed;
+  no isolation mechanism or validity study found in the part seen; `blast_radius_norm` and the seven conditions described). It is
+  still not a full reading. D-009 stays proposed, and its "read in full" line is wrong until an author has read the PDF.
+- BL-06, partly: wrote `audits/egress-and-socket.md` from reading the code (R-1 to R-9) and the evidence scripts in
+  `audits/egress-and-socket-evidence/`. Run without Docker: the probe's own checks (27, pass) and the product's proxy handler
+  on loopback (17 cases, all as read). **Not run: EG-1, EG-2, EG-3 (the rest) and SK-1; they need Docker.**
+- BL-08, BL-27: the hackathon VM is gone, so both are blocked on a new machine (new BL-28). Wrote the runbook
+  `tools/run_baseline.sh`, `tools/record_env.py`, `tools/compare_results.py` and a draft `experiments/exploratory/E-000-*.md`
+  whose model, endpoint, run count and second Docker version are marked TO FILL. The scripts were checked for syntax and their
+  refusal paths here; they have never run end to end.
+- No product code changed.

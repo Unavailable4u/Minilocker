@@ -23,8 +23,12 @@ containment costs.
   that document the findings are strict `xfail` in `backend/tests/test_host_consumers.py`. Results were produced on a
   stand-in image, not the official one (BL-27).
 - **Product code has not been changed** for the research (only a test file was added). `main` and the tag `v1.0-baseline` are the hackathon version.
-- **Next actions, in order:** BL-01 (read ContainmentBench fully), BL-04 (authors in writing), BL-26 (confirm D-022, triage
-  the findings), BL-06 (egress and socket audit), then BL-07, BL-08. Full list: `research/BACKLOG.md`.
+- **Egress and socket audit written, not yet run (BL-06, 2026-12-19).** `research/audits/egress-and-socket.md`: nine findings from
+  reading the code, among them one shared internal network for all sandboxes (R-1) and a network dimension that only sees what
+  passes the proxy (R-2). Tested without Docker only (the proxy's request handling on loopback, the probe's own logic); the
+  Docker runs need a disposable machine (BL-28). `research/tools/run_baseline.sh` runs BL-08 and BL-27 on one.
+- **Next actions, in order:** BL-01 (an author reads the ContainmentBench PDF and decides D-009), BL-28 (a disposable machine),
+  then the Docker runs of BL-06, BL-27 and BL-08 with it, BL-07. Full list: `research/BACKLOG.md`.
 
 ## Reading order (about an hour)
 
@@ -75,6 +79,7 @@ cd backend && python -m pytest -q -m "not attacks"
 | --- | --- |
 | `backend/`, `frontend/`, `deploy/`, `docs/` | The product (unchanged baseline) |
 | `research/` | Plan, protocol, decisions, glossary, code map, backlog, log, literature notes, experiment records |
+| `research/tools/` | Environment recorder, baseline runbook (BL-08, BL-27) and result comparison |
 | `eval/minilocker_eval/` | Harness package: statistics, conditions, run records, summaries, taxonomy map, interfaces for what is not built |
 | `eval/tests/` | Harness tests |
 | `eval/configs/`, `eval/heldout/`, `eval/results/` | Conditions spec, held-out attacks, run records |
