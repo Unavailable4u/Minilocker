@@ -8,7 +8,7 @@ author has read the source, checked the reference details and set the status to 
 
 | Key | Source | Note | Based on |
 | --- | --- | --- | --- |
-| `containmentbench` | Lan et al., arXiv:2607.23999v3 (v1 PDF also supplied) | [containmentbench.md](containmentbench.md) | v3 PDF, read in full except appendices |
+| `containmentbench` | Lan et al., arXiv:2607.23999v3 (v1 PDF also supplied) | [containmentbench.md](containmentbench.md) | v3 PDF, full text (third pass 2026-12-19; author sign-off pending) |
 | `agentdojo` | Debenedetti et al., NeurIPS 2024 D&B | [agentdojo.md](agentdojo.md) | full PDF |
 | `injecagent` | Zhan et al., arXiv:2403.02691 | [injecagent.md](injecagent.md) | abstract and introduction |
 | `toolemu` | Ruan et al., ICLR 2024 | [toolemu.md](toolemu.md) | abstract and introduction |
@@ -27,7 +27,7 @@ author has read the source, checked the reference details and set the status to 
 | `sysproblem` | Christodorescu et al., arXiv:2605.18991 | [systems-security-position.md](systems-security-position.md) | search results only |
 
 ## Still to obtain or find
-1. ContainmentBench appendices B to K and the anonymized supplementary package (not read).
+1. The ContainmentBench anonymized supplementary package (not obtained; v3 section 10 says it is available through the submission system).
 2. Part 2 of "AI Code Sandboxes: A Comparative Security Study" if it appears (a search found only Part 1).
 3. Works that ContainmentBench lists as related, by name only, to be found and read before use: Task Shield,
    IntentGuard, RETA, ClawGuard, Progent, Fides, AuthGraph, AttriGuard, AgentWatcher, NeuroTaint, AgentDyn, AgentLAB,

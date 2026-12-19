@@ -78,6 +78,8 @@ Status: `accepted`, `proposed`, `superseded by D-nnn`.
   logged trace graph and the authors call it a diagnostic. The difference from our OS-level reach stands, but
   "blast radius" now has three meanings in the sources (taint spread; ours; reach through host-trusted writes), and
   their "intent ledger" collides with our "ledger". Use qualified names in the paper.
+- **Resolution (2026-12-19):** see D-025. The update above said v3 "was read in full"; that was not accurate, because
+  the 2026-12-15 pass skipped the appendices. The PDF was read in full on 2026-12-19 (BL-01).
 
 ## D-010: Statistical rules
 - **Date:** 2026-12-15
@@ -224,3 +226,34 @@ Status: `accepted`, `proposed`, `superseded by D-nnn`.
   already stores the git SHA (PC-2), so a result says which version it ran on. The fixes change what the report and the
   scenario checks say, not what the sandbox enforces, with one exception to watch: `Sandbox.exec` now caps output (PC-24).
   Tests that need Docker were not run in the environment where these changes were written; BL-27 and BL-08 re-run them.
+
+## D-025: D-009 resolved, the thesis survives in narrowed form (ContainmentBench v3)
+- **Date:** 2026-12-19
+- **Status:** proposed (becomes `accepted` when SMSIS has ticked the sign-off checklist in
+  `literature/containmentbench.md`; then set D-009 to `superseded by D-025`)
+- **Decision:**
+  1. The thesis in `PLAN.md` section 2 survives against ContainmentBench v3, narrowed to four claims that v3 does not
+     cover: (a) OS-level reach (files, network, credentials, compute) of real commands in a real container, derived
+     from a hash-chained audit ledger, on real agent workloads; (b) a leave-one-out ablation of container-level layers
+     (v3's seven conditions are all prompt-level or tool-call-boundary policies; none is container hardening or
+     network isolation); (c) a validity study of the measurement against ground truth that does not come from the same
+     log (v3 checks parsers and positive controls, not its propagation metric, and names comparison with semantic or
+     causal trace analysis as future work); (d) measured cost, including latency (no latency, overhead or compute
+     figure appears in v3).
+  2. Not claimed as new, and credited to ContainmentBench v3 where we use them: reporting metrics separately instead
+     of as one score; "equal terminal outcomes do not imply equal containment" as the motivation; a diagnostic named
+     blast radius; the positive-control rule; scenario-cluster bootstrap; the exact zero-event bound; comparing traces
+     whose endpoints agree with a shared-schema summary; measuring the over-blocking cost of a defense. The
+     three-valued verdict has other prior art (`PLAN.md` section 2a).
+  3. RQ2 (validity of the measurement) carries the paper, because it is the part with no counterpart in v3. If it shows
+     the measurement is unreliable, the paper changes shape (`PLAN.md` section 6), as already planned.
+  4. Wording: "logged taint spread" for theirs, "reach profile" for ours (D-019, BL-10), and "not found in v3", never
+     "absent".
+  5. Design lessons taken from v3: report raw per-dimension counts, and give a fixed-denominator sensitivity for any
+     normalized figure (v3 section 7.5: two orderings reversed with the denominator); keep the validation oracle
+     independent of the log summary it checks (v3 section 7.3: its two summaries are not independent); verify the
+     condition-to-code mapping before running (v3 section 7.4: one label mismatch decided a result; here BL-07).
+- **Scope:** this resolves D-009 against v3 only. Re-open it if BL-02 or BL-03 find work that already measures the
+  OS-level reach of real agent runs, or validates such a measurement.
+- **Why:** `literature/containmentbench.md`, section "Third pass".
+- **Corrects:** the D-009 update of 2026-12-15, which said v3 was read in full.

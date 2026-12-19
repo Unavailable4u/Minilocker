@@ -61,3 +61,12 @@ factual. Decisions go in `DECISIONS.md`, tasks in `BACKLOG.md`.
   whose model, endpoint, run count and second Docker version are marked TO FILL. The scripts were checked for syntax and their
   refusal paths here; they have never run end to end.
 - No product code changed.
+
+## 2026-12-19, second session (SMSIS and an AI assistant)
+- BL-01: read the whole ContainmentBench v3 PDF (25 pages, Tables 1 to 32, Appendices A to M) and searched its text.
+  Corrected `literature/containmentbench.md`: "vector" is not their word; "N/A" appears once and in no table; Appendices
+  G to J labelled; no isolation mechanism, latency figure or outside-ground-truth check of their propagation metric found.
+- Wrote D-025 (proposed): the thesis survives against v3, narrowed to OS-level reach, container-layer ablation, a validity
+  study and measured cost. Corrected the D-009 line that said v3 was "read in full" on 2026-12-15.
+- Not done: author sign-off (checklist at the end of the note), BL-02 and BL-03 (other close works may change D-025).
+- No product code changed.

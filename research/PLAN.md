@@ -35,8 +35,8 @@ Notes for each source are in [literature/](literature/README.md). Four points ch
    endpoints do not mean equal containment. We cannot claim those ideas as ours. What remains different is the object measured:
    ContainmentBench measures *logical taint spread* in synthetic, benchmark-local workflows with small models, while
    MiniLocker measures *OS-level reach* (files, network, credentials, compute) of real commands in a real container
-   from a hash-chained ledger, and RQ2 tests whether that measurement is accurate. Read it fully before the claim is
-   finalized (decision D-009).
+   from a hash-chained ledger, and RQ2 tests whether that measurement is accurate. Read in full on 2026-12-19;
+   the claim is narrowed as set out in D-025 (proposed, BL-01).
 2. **Two separate quantities.** AgentDojo, InjecAgent, Design Patterns and CaMeL are about the *probability that the
    agent is hijacked* into a harmful action. The Agent Sandbox Taxonomy states the separation explicitly (sandboxes
    control what an agent *can* do, not why it decides to). MiniLocker is about the *damage given a hijack*. The

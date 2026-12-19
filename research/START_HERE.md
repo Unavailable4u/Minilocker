@@ -17,7 +17,8 @@ containment costs.
   an evaluation harness with tests exist. No experiment has been run and none should be reported yet.
 - **The central claim is not settled.** Close related work (ContainmentBench, the AI Code Sandboxes study, AgentBound)
   means the claimed contribution has narrowed to *OS-level, ledger-derived reach measured on real agent workloads, with
-  ablations, cost and a validity study*. Decision D-009 stays open until BL-01 is done.
+  ablations, cost and a validity study*. D-009 is resolved by D-025 (proposed 2026-12-19
+  after a full pass of the ContainmentBench PDF); it is final when SMSIS signs off (BL-01).
 - **Host-consumer audit done (BL-05).** `research/audits/host-consumers.md`: 13 findings and one observation, several
   of them false negatives or missing coverage in the report (H2). D-022 (a trust-handoff dimension) is proposed. Tests
   that document the findings are strict `xfail` in `backend/tests/test_host_consumers.py`. Results were produced on a
@@ -27,7 +28,7 @@ containment costs.
   reading the code, among them one shared internal network for all sandboxes (R-1) and a network dimension that only sees what
   passes the proxy (R-2). Tested without Docker only (the proxy's request handling on loopback, the probe's own logic); the
   Docker runs need a disposable machine (BL-28). `research/tools/run_baseline.sh` runs BL-08 and BL-27 on one.
-- **Next actions, in order:** BL-01 (an author reads the ContainmentBench PDF and decides D-009), BL-28 (a disposable machine),
+- **Next actions, in order:** BL-01 (SMSIS signs off D-025 using the checklist in `literature/containmentbench.md`), BL-28 (a disposable machine),
   then the Docker runs of BL-06, BL-27 and BL-08 with it, BL-07. Full list: `research/BACKLOG.md`.
 
 ## Reading order (about an hour)
