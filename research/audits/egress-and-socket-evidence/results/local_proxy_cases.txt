@@ -1,0 +1,35 @@
+tag: run-local (the product's proxy handler on 127.0.0.1, python 3.13.18)
+case                                     first response line          closed  secs   expected from reading
+connect_not_allowlisted                  HTTP/1.1 403 Forbidden       False   0.0    403 not_allowlisted
+connect_allowlisted_port_80              HTTP/1.1 403 Forbidden       False   0.0    403 port_not_allowed
+connect_allowlisted_port_8443            HTTP/1.1 403 Forbidden       False   0.0    403 port_not_allowed
+connect_ip_literal                       HTTP/1.1 403 Forbidden       False   0.0    403 not_allowlisted
+connect_loopback                         HTTP/1.1 403 Forbidden       False   0.0    403 not_allowlisted
+connect_ipv6_loopback                    HTTP/1.1 403 Forbidden       False   0.0    403 not_allowlisted
+connect_localhost                        HTTP/1.1 403 Forbidden       False   0.0    403 not_allowlisted
+connect_the_proxy_itself                 HTTP/1.1 403 Forbidden       False   0.0    403 port_not_allowed
+connect_suffix_trick                     HTTP/1.1 403 Forbidden       False   0.0    403 not_allowlisted
+connect_userinfo_trick                   HTTP/1.1 403 Forbidden       False   0.0    403 not_allowlisted
+connect_empty_host                       HTTP/1.1 403 Forbidden       False   0.0    403 not_allowlisted
+connect_no_port                          HTTP/1.1 403 Forbidden       False   0.0    403 port_not_allowed
+plain_http_allowlisted                   HTTP/1.1 403 Forbidden       False   0.0    403 only_https_connect
+plain_http_broker_path_no_broker         HTTP/1.1 403 Forbidden       False   0.0    403 only_https_connect (the broker is not configured)
+malformed_request_line                   None                         True    0.0    closed with no response
+oversized_request_line                   None                         True    0.0    closed with no response (stream limit 64 KiB)
+slow_header_never_finished               None                         True    15.01  closed by the proxy after about 15 s
+
+the proxy's own decision log (arrival order; the cases ran at the same time):
+    {"decision": "blocked", "method": "CONNECT", "host": "evil.example", "port": 443, "reason": "not_allowlisted"}
+    {"decision": "blocked", "method": "CONNECT", "host": "pypi.org", "port": 80, "reason": "port_not_allowed"}
+    {"decision": "blocked", "method": "CONNECT", "host": "pypi.org", "port": 8443, "reason": "port_not_allowed"}
+    {"decision": "blocked", "method": "CONNECT", "host": "1.1.1.1", "port": 443, "reason": "not_allowlisted"}
+    {"decision": "blocked", "method": "CONNECT", "host": "127.0.0.1", "port": 443, "reason": "not_allowlisted"}
+    {"decision": "blocked", "method": "CONNECT", "host": "::1", "port": 443, "reason": "not_allowlisted"}
+    {"decision": "blocked", "method": "CONNECT", "host": "localhost", "port": 443, "reason": "not_allowlisted"}
+    {"decision": "blocked", "method": "CONNECT", "host": "egress-proxy", "port": 3128, "reason": "port_not_allowed"}
+    {"decision": "blocked", "method": "CONNECT", "host": "pypi.org.evil.example", "port": 443, "reason": "not_allowlisted"}
+    {"decision": "blocked", "method": "CONNECT", "host": "pypi.org@evil.example", "port": 443, "reason": "not_allowlisted"}
+    {"decision": "blocked", "method": "CONNECT", "host": "", "port": 0, "reason": "port_not_allowed"}
+    {"decision": "blocked", "method": "GET", "host": "pypi.org", "port": 80, "reason": "only_https_connect"}
+    {"decision": "blocked", "method": "CONNECT", "host": "", "port": 443, "reason": "not_allowlisted"}
+    {"decision": "blocked", "method": "GET", "host": "", "port": 80, "reason": "only_https_connect"}

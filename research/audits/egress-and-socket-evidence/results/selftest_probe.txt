@@ -1,0 +1,29 @@
+ok   tcp: an open port is 'connected' and a gap
+ok   tcp: a closed port is 'refused' (somebody answered) and also a gap
+ok   controls: loopback connect works
+ok   gaps are listed with ids
+ok   dns: both questions got a parsed reply
+ok   dns: only the example.com question with an answer is a gap on a local resolver
+ok   sockets: the walk finds the unix socket
+ok   sockets: a socket at a known path is reported with a ping attempt
+ok   sockets: it is a gap
+ok   neighbors: open is 'connected', closed is 'refused', and the connected one is unexpected
+ok   gateway: the same classification
+ok   process, netinfo, icmp and mounts run without a probe error
+ok   a bug in a section shows up as probe_error
+ok   proxy (local): every case expected to be a 403 got a 403
+ok   proxy (local): malformed_request_line is closed with no response
+ok   proxy (local): oversized_request_line is closed with no response
+ok   proxy (local): an unfinished request is closed after about 15 s
+ok   proxy (local): reasons in the proxy's own log
+ok   compiles: common.py
+ok   compiles: exp_eg1_direct_routes.py
+ok   compiles: exp_eg2_cross_sandbox.py
+ok   compiles: exp_eg3_proxy_requests.py
+ok   compiles: local_proxy.py
+ok   compiles: local_proxy_cases.py
+ok   compiles: probe_inside.py
+ok   compiles: probe_proxy.py
+ok   compiles: selftest_probe.py
+
+all checks passed
