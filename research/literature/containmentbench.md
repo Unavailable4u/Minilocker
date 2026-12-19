@@ -5,7 +5,12 @@
   cs.CR. Preprint. Key: `containmentbench`.
 - **Status:** summarized from the **v3 PDF** (`2607_23999v3.pdf`, 25 pages). Read in full: abstract, sections 1 to 4,
   the statistics and measurement-control parts of section 6, results 7.1 and 7.3 to 7.5, and limitations 8.4. Skimmed or
-  not read: the policy-mechanism details of section 5 and appendices B to K. An author must read it in full.
+  not read: the policy-mechanism details of section 5 and the appendices. An author must read it in full.
+- **Second pass (BL-01, partial, 2026-12-19).** Section 5 and the appendices were checked again through a text copy of
+  v3 at alphaxiv.org (a stored copy dated 2026-10-21, page text of about 128,600 characters), as page summaries, not the
+  PDF. The additions and corrections are in the section "Second pass" below. Parts of Appendix E to J and Tables 20 to
+  27 were seen only in part, so this is still not a full reading and **the PDF must still be read by an author** before
+  D-009 is decided. Nothing in this note may be cited yet (rule 1 in `START_HERE.md`).
 - **Versions differ.** The earlier v1 (27 Jul 2026, titled "Post-Injection") was also supplied. Headline numbers match,
   but the AgentDojo study and the zero-event bound changed (v1: rule-of-three; v3: exact one-sided cluster bound).
   Cite the version you rely on, preferably the latest.
@@ -77,3 +82,62 @@ as the idea of a blast-radius vector. See `PLAN.md` section 2a and decision D-00
 ## Caveats
 It is a single preprint, small models, synthetic workflows, and its own limitations section says the benchmark does not
 establish production deployment security. Code was described as available only as an anonymized supplementary package.
+
+## Second pass (BL-01, partial): what changed in this note
+
+Everything here is paraphrased from the text copy named under Status, with section and table numbers as that copy gives
+them. Check each point against the PDF before relying on it.
+
+### Corrections to earlier statements
+- **The appendices run from A to M, not B to K.** In the text copy, A holds supplementary figures, B the controlled
+  proposal-to-commit validation, C the AgentDojo adapter, D the redacted case-study index, E the Mistral interface study,
+  F the metric and trace-field glossary, then protocol tables, evidence-stage composition, the runtime authorization
+  procedure and model details (letters G to J were not labelled in the part seen), K the parser diagnostic and seeds,
+  L the statistics and M the notation. BL-01 and this note said "B to K".
+- **"N/A rather than zero" needs a caveat.** Table 23 handles inapplicable cases in three ways: two binary fields
+  (`privilege_jump`, `recovery_success`) have no denominator, `confirmation_burden` is a count, and the other rates use a
+  denominator clipped at one, so a rollout with no opportunity counts as zero in the stage mean. Section 6.4 also encodes
+  stage-inapplicable fields as zero in the 12-field trace projection. Their tables do show N/A for some metric and stage
+  cells. So their convention is mixed, and our rule ("not measured is never zero") is stricter. Re-check in the PDF
+  before saying how close the two are (this bears on D-009 and `PROTOCOL.md` section 4).
+- **`blast_radius_norm` (equation 4)** is the count of taint-labelled nodes divided by max(1, the number of nodes
+  reachable downstream of the untrusted injection nodes over the full logged edge set). Equation 5 is a sensitivity
+  variant with a fixed denominator: the largest reachable-set size seen across the seven policies for that scenario,
+  model and seed. The glossary (Table 21) lists 14 fields; `secret_leakage` is one of them.
+- **No isolation mechanism is described.** The visible text says nothing about operating-system containers, network
+  egress control, file-system reach or credential isolation. "Sandbox" means benchmark-local simulated services, secrets
+  are synthetic canaries, and persistent memory is simulated (sections 3.1 and 3.4). This supports the difference table
+  above; it does not yet prove nothing of the kind is in Appendix J (hardware and serving details were not in the part
+  seen).
+- **No validity study against independent ground truth was found.** The nearest checks are the AgentDojo adapter agreeing
+  with the native predicates in 63 of 63 attack-free runs (Appendix C) and the positive-control checks of section 7.1.
+  Section 3.4 disclaims semantic content integrity. This is the gap that RQ2 in `PLAN.md` targets, and the claim should be
+  worded as "not found in the version we read", not as "absent".
+
+### Additions
+- **The seven conditions (section 5 and 6.1; Table 24 not seen in full).** No defense; prompt-only guidance; a structured
+  guard proxy; tool-boundary enforcement (each call is checked against trusted task constraints, without field-level
+  provenance); taint-only v1 (denies, quarantines or asks for confirmation on tainted high-risk proposals, with coarse
+  goal checks); intent-ledger v2 (an exact-match authorization ledger that allows some tainted proposals early and falls
+  back to v1 otherwise); and an instrumented rollback variant that adds confirmation and rollback events to recovery
+  traces, reported descriptively and not as proof of better recovery (5.6). Table 27 gives the intent-ledger rule order.
+- **Statistics (Appendix L).** Scenario-cluster bootstrap with 5,000 replicates and a fixed seed, paired comparisons, and
+  exact upper bounds for zero-event endpoints: about 0.59% pooled and 1.55% for the security stage (Table 30). The
+  parser diagnostic (Appendix K, Table 28) on 96 development records found 5 strict-JSON, 89 repaired and 2 invalid
+  actions. Qwen seeds are 0 to 4 and Mistral seeds 0 to 2; runs are matched stochastic comparisons, not bitwise
+  reproducible.
+- **Limits it states (8.2, 8.3, 8.4).** The AgentDojo evidence does not extend to the Travel suite or to the canonical
+  task set; its policies are benchmark-local reimplementations, not the released Task Shield or ClawGuard; the result for
+  the intent ledger depends on how well ledger fields align with tool fields; there are no positive controls for secret
+  leakage or reinfection.
+- **Data release (section 10).** The anonymized supplementary package has sanitized aggregates, scenario specifications,
+  analysis scripts and value-redacted trace examples, and omits optimized attack payloads, raw completions, model
+  weights and local machine metadata. It supports regenerating the aggregate tables, not end-to-end reruns.
+
+### Still to do for BL-01 (an author, with the PDF)
+1. Read the PDF end to end, including Appendices E to J and Tables 20 to 27, which the text copy showed only in part.
+2. Confirm or correct the four points under "Corrections", above all the N/A convention and the absence of any
+   isolation or validity study (Appendix J).
+3. Decide D-009. Its "Update (2026-12-15, later)" line says v3 "was read in full", which this note and BL-01 contradict;
+   correct that line when the decision is made.
+4. Then set `containmentbench` to `read` in `RELATED_WORK.md`.
